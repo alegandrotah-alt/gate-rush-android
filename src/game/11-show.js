@@ -1,34 +1,34 @@
 // ---------- the show: turns the field into quads, and what just happened into sparks, light and sound ----------
 const LOOK={
-  flats:{amb:[.72,.62,.60],figs:[1.22,1.14,1.16],foe:[.86,1,1.2],vig:[.10,.025,.01],lift:[.3,.06,0],ember:0,wet:.45,dust:'#d08a58',col:'#ff9a5a',lamp:[.84,.86,1]},
+  flats:{amb:[.60,.53,.54],figs:[1.42,1.34,1.36],foe:[.86,1,1.2],vig:[.10,.025,.01],lift:[.3,.06,0],ember:0,wet:.45,dust:'#d08a58',col:'#ff9a5a',lamp:[.84,.86,1]},
   cryo:{amb:[.58,.68,.86],figs:[1.12,1.18,1.32],foe:[1.16,.98,.9],vig:[0,.03,.09],lift:[0,.06,.24],ember:0,wet:2.4,dust:'#d8ecff',col:'#7fd0ff',lamp:[.8,.92,1]},
-  cinder:{amb:[.82,.74,.76],figs:[1.24,1.16,1.20],foe:[.86,1,1.2],vig:[.09,.012,0],lift:[.24,.03,0],ember:1,wet:.9,dust:'#ff8a3a',col:'#ff6a2a',lamp:[.86,.88,1]},
+  cinder:{amb:[.80,.73,.76],figs:[1.36,1.28,1.32],foe:[.86,1,1.2],vig:[.09,.012,0],lift:[.24,.03,0],ember:1,wet:.9,dust:'#ff8a3a',col:'#ff6a2a',lamp:[.86,.88,1]},
 };
-const CAM={x:0,y:0,z:.85,sh:0,sx:0,sy:0,pz:0,k:1};
+const CAM={x:0,y:0,cx:.5,cy:.5,z:.85,sh:0,sx:0,sy:0,pz:0,k:1};
 const FX={t:0,ed:0,flash:0,dim:1,ab:0,sat:1.08,L:[],N:[],D:[],slow:0,stop:0,combo:0,comboT:0,gemP:0,gemT:0,seen:{}};
-const sxy=(x,y)=>[(x-CAM.x)*CAM.z+VW_.w/2+CAM.sx,(y-CAM.y)*CAM.z*KY+VW_.h*CAM.cy+CAM.sy];
+const sxy=(x,y)=>[(x-CAM.x)*CAM.z+VW_.w*CAM.cx+CAM.sx,(y-CAM.y)*CAM.z*KY+VW_.h*CAM.cy+CAM.sy];
 const shake=v=>{CAM.sh=min(16,max(CAM.sh,v*SET.shake))};
 // ---- particles in one block of numbers: where, how fast, how long, how big, what colour
 const PN=1000,PF=20,PA=new Float32Array(PN*PF);let pc=0;const PCAP=()=>HQ()?PN:420;
 // k picture, m how (2 light, 3 plain), z height, life, s0 to s1 its size, c colour, a how strong, g gravity, dr drag, st 1 drawn out along its way
 function pt(k,m,x,y,z,vx,vy,vz,life,s0,s1,c,a,g=0,dr=0,st=0,rot=0,vr=0){if(pc>=PCAP())return;const i=pc++*PF;PA[i]=x;PA[i+1]=y;PA[i+2]=z;PA[i+3]=vx;PA[i+4]=vy;PA[i+5]=vz;PA[i+6]=0;PA[i+7]=life;PA[i+8]=s0;PA[i+9]=s1;PA[i+10]=c[0];PA[i+11]=c[1];PA[i+12]=c[2];PA[i+13]=a;PA[i+14]=g;PA[i+15]=dr;PA[i+16]=FXI[k]+m*100+(st?1000:0);PA[i+17]=rot;PA[i+18]=vr}
 function ptMove(dt){for(let n=pc-1;n>=0;n--){const i=n*PF;PA[i+6]+=dt;if(PA[i+6]>=PA[i+7]){pc--;if(n!==pc)PA.copyWithin(i,pc*PF,pc*PF+PF);continue}const d=PA[i+15]?exp(-PA[i+15]*dt):1;PA[i+3]*=d;PA[i+4]*=d;PA[i+5]=PA[i+5]*d-PA[i+14]*dt;PA[i]+=PA[i+3]*dt;PA[i+1]+=PA[i+4]*dt;PA[i+2]+=PA[i+5]*dt;if(PA[i+2]<0){PA[i+2]=0;PA[i+5]*=-.35;PA[i+3]*=.6;PA[i+4]*=.6}PA[i+17]+=PA[i+18]*dt}}
-function ptDraw(){const z=CAM.z,W=VW_.w,H=VW_.h;for(let n=0;n<pc;n++){const i=n*PF,u=PA[i+6]/PA[i+7],X=(PA[i]-CAM.x)*z+W/2+CAM.sx,Y=(PA[i+1]-CAM.y)*z*KY-PA[i+2]*z+H*CAM.cy+CAM.sy;if(X<-60||Y<-60||X>W+60||Y>H+60)continue;let c=PA[i+16],st=0;if(c>=1000){st=1;c-=1000}const m=c/100|0,k=FXU[FXN[c%100]],s=(PA[i+8]+(PA[i+9]-PA[i+8])*u)*z,a=PA[i+13]*(u<.12?u/.12:1-(u-.12)/.88);
+function ptDraw(){const z=CAM.z,W=VW_.w,H=VW_.h;for(let n=0;n<pc;n++){const i=n*PF,u=PA[i+6]/PA[i+7],X=(PA[i]-CAM.x)*z+W*CAM.cx+CAM.sx,Y=(PA[i+1]-CAM.y)*z*KY-PA[i+2]*z+H*CAM.cy+CAM.sy;if(X<-60||Y<-60||X>W+60||Y>H+60)continue;let c=PA[i+16],st=0;if(c>=1000){st=1;c-=1000}const m=c/100|0,k=FXU[FXN[c%100]],s=(PA[i+8]+(PA[i+9]-PA[i+8])*u)*z,a=PA[i+13]*(u<.12?u/.12:1-(u-.12)/.88);
     if(st){const vx=PA[i+3],vy=PA[i+4]*KY-PA[i+5],v=sqrt(vx*vx+vy*vy)||1,l=s*(1+min(3.2,v*.012));quad(X,Y,vx/v*l,vy/v*l,-vy/v*s*.55,vx/v*s*.55,k[0],k[1],k[2],k[3],0,m,PA[i+10],PA[i+11],PA[i+12],a,0,0)}
     else{const c_=cos(PA[i+17])*s,s_=sin(PA[i+17])*s;quad(X,Y,c_,s_,-s_,c_,k[0],k[1],k[2],k[3],0,m,PA[i+10],PA[i+11],PA[i+12],a,0,0)}}}
 // ---- pictures out of the sheets
 const SZ={mite:32,husk:54,skit:52,brute:96,spit:62,lanc:88,gnaw:80,wisp:66,brood:82,ward:94,ram:216,loom:232,keep:276};
 const dirOf=(a,n)=>((round(a/TAU*n)%n)+n)%n;
 // a figure: name, direction and frame, where, how big its cell is on the field. o: a alpha, fl white, t tint, z height above the ground, sh 0 no shadow
-function figQ(n,di,fr,x,y,size,al=1,fl=0,h=0,sd=.42,t0=1,t1=1,t2=1,sq=1){const T=ATLAS.t[n];if(!T)return;const at=T.at[fr%T.f*T.d+di%T.d];if(LOADED.a[at[0]]!==2&&gl)return;const Z=CAM.z,s=size*Z/2,X=(x-CAM.x)*Z+VW_.w/2+CAM.sx,F=(y-CAM.y)*Z*KY+VW_.h*CAM.cy+CAM.sy;if(X<-s||X>VW_.w+s||F<-s-20||F>VW_.h+s*2)return;const Y=F-T.g*2*s-h*Z,c=T.c,u0=(at[1]+.5)/2048,v0=(at[2]+.5)/2048,u1=(at[1]+c-.5)/2048,v1=(at[2]+c-.5)/2048;
+function figQ(n,di,fr,x,y,size,al=1,fl=0,h=0,sd=.42,t0=1,t1=1,t2=1,sq=1){const T=ATLAS.t[n];if(!T)return;const at=T.at[fr%T.f*T.d+di%T.d];if(LOADED.a[at[0]]!==2&&gl)return;const Z=CAM.z,s=size*Z/2,X=(x-CAM.x)*Z+VW_.w*CAM.cx+CAM.sx,F=(y-CAM.y)*Z*KY+VW_.h*CAM.cy+CAM.sy;if(X<-s||X>VW_.w+s||F<-s-20||F>VW_.h+s*2)return;const Y=F-T.g*2*s-h*Z,c=T.c,u0=(at[1]+.5)/2048,v0=(at[2]+.5)/2048,u1=(at[1]+c-.5)/2048,v1=(at[2]+c-.5)/2048;
   if(sd&&al>.3){const D=F-(F-T.g*2*s)+h*Z*.8;SHD.push(X+.60*D,F-.30*D+1,s,0,-.60*s,.30*s,u0,v0,u1,v1,at[0],sd*al)}
   quad(X,Y,s,0,0,s*sq,u0,v0,u1,v1,at[0],0,t0,t1,t2,al,X,F,fl)}
 const SHD=[];const shadows=()=>{for(let i=0;i<SHD.length;i+=12)quad(SHD[i],SHD[i+1],SHD[i+2],SHD[i+3],SHD[i+4],SHD[i+5],SHD[i+6],SHD[i+7],SHD[i+8],SHD[i+9],SHD[i+10],1,0,0,.01,SHD[i+11],0,0);SHD.length=0};
 // flat on the ground: a small picture lying down
-function flat(k,x,y,r,c,a,m=2,rot=0,asp=1){const Z=CAM.z,X=(x-CAM.x)*Z+VW_.w/2+CAM.sx,Y=(y-CAM.y)*Z*KY+VW_.h*CAM.cy+CAM.sy,s=r*Z;if(X<-s||Y<-s||X>VW_.w+s||Y>VW_.h+s)return;const u=FXU[k],c_=cos(rot),s_=sin(rot);quad(X,Y,c_*s,s_*s*KY,-s_*s*asp,c_*s*asp*KY,u[0],u[1],u[2],u[3],0,m,c[0],c[1],c[2],a,0,0)}
+function flat(k,x,y,r,c,a,m=2,rot=0,asp=1){const Z=CAM.z,X=(x-CAM.x)*Z+VW_.w*CAM.cx+CAM.sx,Y=(y-CAM.y)*Z*KY+VW_.h*CAM.cy+CAM.sy,s=r*Z;if(X<-s||Y<-s||X>VW_.w+s||Y>VW_.h+s)return;const u=FXU[k],c_=cos(rot),s_=sin(rot);quad(X,Y,c_*s,s_*s*KY,-s_*s*asp,c_*s*asp*KY,u[0],u[1],u[2],u[3],0,m,c[0],c[1],c[2],a,0,0)}
 // facing you
-function face(k,x,y,z,r,c,a,m=2,rot=0,asp=1){const Z=CAM.z,X=(x-CAM.x)*Z+VW_.w/2+CAM.sx,Y=(y-CAM.y)*Z*KY-z*Z+VW_.h*CAM.cy+CAM.sy,s=r*Z;if(X<-s||Y<-s||X>VW_.w+s||Y>VW_.h+s)return;const u=FXU[k],c_=cos(rot),s_=sin(rot);quad(X,Y,c_*s,s_*s,-s_*s*asp,c_*s*asp,u[0],u[1],u[2],u[3],0,m,c[0],c[1],c[2],a,0,0)}
-function lamp(x,y,r,c,k,z=0){if(!GL||!GL.hq)return;const Z=CAM.z,X=(x-CAM.x)*Z+VW_.w/2+CAM.sx,Y=(y-CAM.y)*Z*KY-z*Z*.4+VW_.h*CAM.cy+CAM.sy,s=r*Z;if(X<-s||Y<-s||X>VW_.w+s||Y>VW_.h+s)return;light(X,Y,s,s*.86,c[0],c[1],c[2],k)}
+function face(k,x,y,z,r,c,a,m=2,rot=0,asp=1){const Z=CAM.z,X=(x-CAM.x)*Z+VW_.w*CAM.cx+CAM.sx,Y=(y-CAM.y)*Z*KY-z*Z+VW_.h*CAM.cy+CAM.sy,s=r*Z;if(X<-s||Y<-s||X>VW_.w+s||Y>VW_.h+s)return;const u=FXU[k],c_=cos(rot),s_=sin(rot);quad(X,Y,c_*s,s_*s,-s_*s*asp,c_*s*asp,u[0],u[1],u[2],u[3],0,m,c[0],c[1],c[2],a,0,0)}
+function lamp(x,y,r,c,k,z=0){if(!GL||!GL.hq)return;const Z=CAM.z,X=(x-CAM.x)*Z+VW_.w*CAM.cx+CAM.sx,Y=(y-CAM.y)*Z*KY-z*Z*.4+VW_.h*CAM.cy+CAM.sy,s=r*Z;if(X<-s||Y<-s||X>VW_.w+s||Y>VW_.h+s)return;light(X,Y,s,s*.86,c[0],c[1],c[2],k)}
 // a line of light from a to b, both with a height
 function line(x0,y0,z0,x1,y1,z1,w,c,a,m=6){const A=sxy(x0,y0),B=sxy(x1,y1),Z=CAM.z;A[1]-=z0*Z;B[1]-=z1*Z;const dx=(B[0]-A[0])/2,dy=(B[1]-A[1])/2,l=hypot(dx,dy)||1,s=w*Z/l;quad((A[0]+B[0])/2,(A[1]+B[1])/2,dx,dy,-dy*s,dx*s,0,0,1,1,0,m,c[0],c[1],c[2],a,0,0)}
 const C_={w:[1,1,1],fire:[1,.55,.16],hot:[1,.8,.45],red:[1,.16,.08],blood:[1,.30,.10],blue:[.36,.78,1],ice:[.7,.92,1],green:[.62,1,.28],vio:[.72,.46,1],gold:[1,.80,.30],dark:[.05,.045,.05],smoke:[.17,.15,.15],mint:[.35,1,.7],pink:[1,.35,.9]};
@@ -62,7 +62,7 @@ function draw(dt){if(!S)return;const p=S.p,W=S.world,K=LOOK[W],t=FX.t;qn=0;ln=0;
   for(let i=FX.L.length-1;i>=0;i--){const e=FX.L[i];e.t+=dt;if(e.t>=e.T){FX.L.splice(i,1);continue}FXK[e.k](e,e.t/e.T)}
   ptDraw();weather(dt,t);marks(t);
   for(let i=FX.N.length-1;i>=0;i--){const n=FX.N[i];n.t+=dt;if(n.t>=n.T){FX.N.splice(i,1);continue}numDraw(n)}
-  const F=FR;F.x=CAM.x-CAM.sx/CAM.z-0;F.y=CAM.y-(CAM.sy+(CAM.cy-.5)*VW_.h)/CAM.z/KY;F.z=CAM.z;F.t=t;F.world=W;const st=FX.storm;F.amb=[K.amb[0]*(1-st*.25),K.amb[1]*(1-st*.34),K.amb[2]*(1-st*.42)];F.figs=K.figs;F.vig=FX.hurt>0?[.5,.02,.01]:K.vig;F.lift=K.lift;F.ember=K.ember;F.wet=K.wet;F.edge=.55+FX.hurt*1.1+st*.4+(p.hp<p.max*.3&&S.mode==='run'?.35+.2*sin(t*5):0);F.flash=FX.flash*(SET.flash?1:.25);F.dim=FX.dim;F.ab=FX.ab;F.sat=FX.sat;
+  const F=FR;F.x=CAM.x-(CAM.sx+(CAM.cx-.5)*VW_.w)/CAM.z;F.y=CAM.y-(CAM.sy+(CAM.cy-.5)*VW_.h)/CAM.z/KY;F.z=CAM.z;F.t=t;F.world=W;const st=FX.storm;F.amb=[K.amb[0]*(1-st*.25),K.amb[1]*(1-st*.34),K.amb[2]*(1-st*.42)];F.figs=K.figs;F.vig=FX.hurt>0?[.5,.02,.01]:K.vig;F.lift=K.lift;F.ember=K.ember;F.wet=K.wet;F.edge=.55+FX.hurt*1.1+st*.4+(p.hp<p.max*.3&&S.mode==='run'?.35+.2*sin(t*5):0);F.flash=FX.flash*(SET.flash?1:.25);F.dim=FX.dim;F.ab=FX.ab;F.sat=FX.sat;
   if(p.hp<p.max*.3&&S.mode==='run')F.vig=[.42,.02,.01];if(gl)glDraw(F);else if(G2)drawPlain(F)}
 const FR={},ORD=[],YOU={_k:4,x:0,y:0},byY=(a,b)=>a.y-b.y;const baseZ=()=>{const w=VW_.w,h=VW_.h;return clamp(min(w/(w>h?760:455),h/(w>h?400:640)),.62,2.4)};
 FX.storm=0;FX.hurt=0;
@@ -91,7 +91,8 @@ function you(t){const p=S.p,R=S.ride,c=RCOL[R],T=ATLAS.t[R],v=hypot(p.vx,p.vy),h
 // a bar on the field: h above the ground
 function bar(x,y,w,q,c,h){const z=CAM.z,[X,Y]=sxy(x,y),b=max(2,2.6*z),W=w*z/2,YY=Y-h*z*(h<0?1:1.25);const u=FXU.cell;quad(X,YY,W+1.5,0,0,b+1.5,u[0]+.02,u[1]+.03,u[2]-.02,u[3]-.03,0,3,.02,.02,.03,.8,0,0);q=clamp(q,0,1);if(q>0)quad(X-W+W*q,YY,W*q,0,0,b,u[0]+.02,u[1]+.03,u[2]-.02,u[3]-.03,0,3,c[0],c[1],c[2],1,0,0)}
 // ---- gates: a curtain of light between two posts, its foot on the ground
-function gatesDraw(t){for(const g of S.G){const c=GCOL[g.k]||GCOL.red,k=min(1,g.t*3.2),hp=g.own?g.hp/100:g.open?1:min(1,g.life/6),w=g.hw*k,A=sxy(g.x-cos(g.a)*w,g.y-sin(g.a)*w),B=sxy(g.x+cos(g.a)*w,g.y+sin(g.a)*w),H=(g.lm?38:52)*CAM.z*(.6+.4*hp),fl=hp<.25&&sin(t*22)>0?.35:1,a=(g.own?.95:.85)*k*fl*(.45+.55*hp);
+function gatesDraw(t){if(UI.aim&&S.gc>=1){const m=UI.aim,x=S.p.x+m.x*76,y=S.p.y+m.y*76,a=atan2(m.y,m.x)+PI/2,c=GCOL[gKind()],X=cos(a)*GHW,Y=sin(a)*GHW;line(x-X,y-Y,2,x+X,y+Y,2,5,c,.55+.25*sin(t*9));for(const q of[-1,1])flat('ring',x+X*q,y+Y*q,13,c,.9);for(let i=0;i<4;i++)flat('chev',x+m.x*(16+i*22),y+m.y*(16+i*22),9,c,.7-.14*i,2,atan2(m.y,m.x))}
+  for(const g of S.G){const c=GCOL[g.k]||GCOL.red,k=min(1,g.t*3.2),hp=g.own?g.hp/100:g.open?1:min(1,g.life/6),w=g.hw*k,A=sxy(g.x-cos(g.a)*w,g.y-sin(g.a)*w),B=sxy(g.x+cos(g.a)*w,g.y+sin(g.a)*w),H=(g.lm?38:52)*CAM.z*(.6+.4*hp),fl=hp<.25&&sin(t*22)>0?.35:1,a=(g.own?.95:.85)*k*fl*(.45+.55*hp);
     // where shots will come out: chevrons on the ground, towards the side away from you
     const n=((S.p.x-g.x)*g.nx+(S.p.y-g.y)*g.ny)>0?-1:1;if(g.own)for(let i=0;i<3;i++){const u=((t*.9+i/3)%1);flat('chev',g.x+g.nx*n*(14+u*34),g.y+g.ny*n*(14+u*34),7,c,.5*(1-u)*hp,2,atan2(g.ny*n,g.nx*n))}
     quad((A[0]+B[0])/2,(A[1]+B[1])/2-H/2,(B[0]-A[0])/2,(B[1]-A[1])/2,0,H/2,0,0,1,1,0,4,c[0],c[1],c[2],a,0,0);flat('glow',g.x,g.y,w*1.25,c,.38*k*hp,2,g.a,.35);lamp(g.x,g.y,g.lm?130:190,c,.95*k*fl*(.4+.6*hp));

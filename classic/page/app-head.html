@@ -15,5 +15,5 @@
 if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 </script>
-<style>html,body{margin:0;height:100%;background:#05070c;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}</style>
+<style>html,body{margin:0;height:100%;background:#05070c;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}@media (orientation:landscape) and (max-height:520px){body::after{content:'This one is played with the phone held upright';position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#05070c;color:#dfe8f4;font:600 20px sans-serif;text-align:center;padding:30px}}</style>
 </head><body>

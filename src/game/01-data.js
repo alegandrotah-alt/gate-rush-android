@@ -4,11 +4,11 @@
 const RIDES={
   bolt:{n:'Bolt',sp:152,hp:100,ar:0,mag:58,w:'bolter',g:'twin',d:'Hover runner. Good at everything, best at standing behind a gate and shooting.',tr:'One more gate may stand at a time.',col:'#7fd8ff'},
   rivet:{n:'Rivet',sp:130,hp:165,ar:1,mag:52,w:'saws',g:'grind',d:'Combat mech. Slow and thick-skinned: it wants to be in the middle of them.',tr:'Every 12 kills within arm’s reach mend 1 hull.',col:'#ffb45a'},
-  zephyr:{n:'Zephyr',sp:186,hp:72,ar:0,mag:60,w:'sting',g:'slip',d:'Jet. The fastest and the frailest, always on its way out through a gate.',tr:'After every rush its weapons fire half again as fast for 4 seconds.',col:'#ff7f9a'},
-  bulwark:{n:'Bulwark',sp:118,hp:215,ar:2,mag:50,w:'flak',g:'bast',d:'Mobile fortress. It holds a place instead of leaving it.',tr:'Standing still, it takes a third less damage and hits a quarter harder.',col:'#b8d07a'},
-  nova:{n:'Nova',sp:160,hp:85,ar:0,mag:110,w:'lance',g:'well',d:'Stealth saucer. It gathers them in a line and draws one stroke through it.',tr:'Draws in shards from twice as far.',col:'#c08aff'},
+  zephyr:{n:'Zephyr',sp:186,hp:84,ar:0,mag:60,w:'sting',g:'slip',d:'Jet. The fastest and the frailest, always on its way out through a gate.',tr:'After every rush its weapons fire half again as fast for 4 seconds.',col:'#ff7f9a'},
+  bulwark:{n:'Bulwark',sp:118,hp:180,ar:2,mag:50,w:'flak',g:'bast',d:'Mobile fortress. It holds a place instead of leaving it.',tr:'Standing still, it takes a quarter less damage and hits a quarter harder.',col:'#b8d07a'},
+  nova:{n:'Nova',sp:160,hp:94,ar:0,mag:110,w:'lance',g:'well',d:'Stealth saucer. It gathers them in a line and draws one stroke through it.',tr:'Draws in shards from twice as far.',col:'#c08aff'},
   blight:{n:'Blight',sp:154,hp:92,ar:0,mag:56,w:'spray',g:'plague',d:'Crop-duster. What it touches dies later, and takes the neighbours along.',tr:'Whoever dies of venom passes it on.',col:'#a8e05a'},
-  buzz:{n:'Buzz',sp:138,hp:112,ar:1,mag:56,w:'drones',g:'hatch',d:'Dropship. It steers, its drones do the killing.',tr:'Its drones also fetch shards.',col:'#ffd84a'},
+  buzz:{n:'Buzz',sp:138,hp:98,ar:1,mag:56,w:'drones',g:'hatch',d:'Dropship. It steers, its drones do the killing.',tr:'Its drones also fetch shards.',col:'#ffd84a'},
 };
 const RK=Object.keys(RIDES);
 // ---- gates: what a shot becomes that goes through, and what the light does to those who walk through it
@@ -29,7 +29,7 @@ const WEAP={
   sting:W('Stingers','missile','Missiles that find somebody.',{dmg:15,cd:1.45,n:1,sp:300,pi:0,rg:420,ar:34,kb:40},[{n:1},{dmg:5},{ar:8},{n:1},{cd:-.3},{dmg:8},{n:2}],{m:'split',n:'Locusts',d:'Every missile breaks into three on its way.'}),
   mortar:W('Mortar','mortar','Lobs a shell where they stand thickest.',{dmg:20,cd:2,n:1,sp:0,rg:320,ar:54,kb:90},[{ar:10},{dmg:8},{n:1},{cd:-.35},{ar:12},{dmg:12},{n:1,ar:8}],{m:'plate',n:'Siege',d:'Every crater goes on burning.'}),
   lance:W('Lance','lance','A beam through all of them in a line.',{dmg:14,cd:1.6,n:1,rg:300,ar:11,kb:30},[{dmg:4},{rg:60},{n:1},{cd:-.3},{dmg:6},{ar:6},{n:1,dmg:5}],{m:'lens',n:'Lighthouse',d:'The beam stays on and turns around you.'}),
-  spray:W('Spray','drop','Venom ahead of you, wherever you drive.',{dmg:7,cd:.13,n:1,sp:250,rg:118,ar:15,du:3,kb:4},[{rg:22},{dmg:3},{n:1},{du:1.5},{dmg:3},{rg:26,ar:4},{n:1,dmg:4}],{m:'nano',n:'Miasma',d:'A cloud hangs around you as well, and whoever dies in it bursts.'}),
+  spray:W('Spray','drop','Venom ahead of you, wherever you drive.',{dmg:9,cd:.13,n:1,sp:260,rg:128,ar:16,du:3,kb:4},[{rg:22},{dmg:3},{n:1},{du:1.5},{dmg:3},{rg:26,ar:4},{n:1,dmg:4}],{m:'nano',n:'Miasma',d:'A cloud hangs around you as well, and whoever dies in it bursts.'}),
   drones:W('Drones','drone','Little helpers that shoot for themselves.',{dmg:12,cd:.62,n:1,sp:430,pi:0,rg:230,ar:3,kb:14},[{n:1},{dmg:4},{cd:-.12},{n:1},{pi:1},{dmg:6},{n:2}],{m:'mag',n:'Carrier',d:'Drones ram whoever comes close, and never tire.'}),
   arc:W('Arc','arc','Lightning that jumps from one to the next.',{dmg:20,cd:1.05,n:3,rg:180,ar:110,kb:0},[{n:1},{dmg:9},{cd:-.2},{n:2},{rg:40,ar:20},{dmg:13},{n:3,cd:-.15}],{m:'cap',n:'Thunderhead',d:'Whoever it kills strikes once more.'}),
   mines:W('Mines','mine','Laid behind you, for those who follow.',{dmg:26,cd:1.7,n:1,ar:54,du:11,kb:70},[{ar:8},{cd:-.3},{dmg:10},{n:1},{ar:10},{dmg:14},{n:1,cd:-.25}],{m:'timer',n:'Minefield',d:'Mines pull them in before they go off.'}),
@@ -96,7 +96,7 @@ const WORLDS={
 };
 const WLK=Object.keys(WORLDS),needWorld={cryo:'flats',cinder:'cryo'};
 // ---- depths: harder on purpose, paid for. Each one keeps the ones before it
-const DEPTHS=[['They have a quarter more hull','hp'],['They are a tenth faster','sp'],['Champions carry two twists','tw'],['Your gates stand half as long','gl'],['Bosses come in half the time apart, and a fourth waits at the end','bs']];
+const DEPTHS=[['They have a quarter more hull','hp'],['They are a tenth faster','sp'],['Champions carry two twists','tw'],['Your gates stand half as long','gl'],['Bosses come a fifth sooner, and the Keep calls a Gatebreaker','bs']];
 const DPAY=.25; // more scrap a depth
 // ---- the workshop: what scrap buys between runs
 const RES={

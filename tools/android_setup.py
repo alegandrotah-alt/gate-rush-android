@@ -1,5 +1,5 @@
 """Customise the generated Capacitor Android project:
-launcher icons, splash, portrait lock, full-screen immersive mode, keep-screen-on and version numbers."""
+launcher icons, splash, rotation in both orientations, full-screen immersive mode, keep-screen-on and version numbers."""
 import os, re, glob
 from PIL import Image, ImageDraw
 
@@ -8,11 +8,11 @@ AND = os.path.join(ROOT, 'android', 'app')
 RES = os.path.join(AND, 'src', 'main', 'res')
 ART = os.path.join(ROOT, 'art')
 PKG = 'com.gaterush.game'
-BG = '#05070C'
+BG = '#060A14'
 
 icon = Image.open(os.path.join(ART, 'icon.png')).convert('RGBA')
 fg = Image.open(os.path.join(ART, 'icon_foreground.png')).convert('RGBA')
-splash = Image.open(os.path.join(ART, 'splash.png')).convert('RGB')
+splash = Image.open(os.path.join(ART, 'splash.jpg')).convert('RGB')
 
 def round_mask(im):
     m = Image.new('L', im.size, 0)
@@ -34,19 +34,20 @@ os.makedirs(vals, exist_ok=True)
 open(os.path.join(vals, 'ic_launcher_background.xml'), 'w').write(
     '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">%s</color>\n</resources>\n' % BG)
 
-# splash images: cover-crop the artwork into every size the template ships
+# splash images: cover-crop the artwork into every size the template ships (WebP: the soft sky would be megabytes as PNG)
 for p in glob.glob(os.path.join(RES, 'drawable*', 'splash.png')):
     w, h = Image.open(p).size
     s = max(w / splash.width, h / splash.height)
     im = splash.resize((max(w, round(splash.width * s)), max(h, round(splash.height * s))), Image.LANCZOS)
     l, t = (im.width - w) // 2, (im.height - h) // 2
-    im.crop((l, t, l + w, t + h)).save(p)
+    im.crop((l, t, l + w, t + h)).save(p[:-4] + '.webp', quality=92, method=6)
+    os.remove(p)
 
-# portrait lock on the main activity
+# the game lays itself out for portrait or landscape: follow the sensor (and the user's rotation lock)
 man = os.path.join(AND, 'src', 'main', 'AndroidManifest.xml')
 x = open(man, encoding='utf-8').read()
 if 'android:screenOrientation' not in x:
-    x = re.sub(r'(<activity\b)', r'\1\n            android:screenOrientation="portrait"', x, count=1)
+    x = re.sub(r'(<activity\b)', r'\1\n            android:screenOrientation="fullUser"', x, count=1)
 open(man, 'w', encoding='utf-8').write(x)
 
 # full-screen immersive game activity that keeps the screen awake
@@ -64,7 +65,9 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(KeepPlugin.class);
         super.onCreate(savedInstanceState);
+        fitLetters();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemBars();
     }
@@ -75,6 +78,13 @@ public class MainActivity extends BridgeActivity {
         if (hasFocus) hideSystemBars();
     }
 
+    // Android enlarges the letters of a page when the owner of the phone has set large ones: the screens hold up to 115%%
+    private void fitLetters() {
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        float scale = getResources().getConfiguration().fontScale;
+        getBridge().getWebView().getSettings().setTextZoom(Math.round(100 * Math.max(0.85f, Math.min(1.15f, scale))));
+    }
+
     private void hideSystemBars() {
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         c.hide(WindowInsetsCompat.Type.systemBars());
@@ -83,8 +93,25 @@ public class MainActivity extends BridgeActivity {
 }
 ''' % PKG)
 
+# the plugin that keeps the player's progress outside the page
+open(os.path.join(java_dir, 'KeepPlugin.java'), 'w', encoding='utf-8').write(open(os.path.join(ROOT, 'tools', 'android', 'KeepPlugin.java'), encoding='utf-8').read())
+
+# the phone's own backup takes along one small file: Android's copy of the game (not the page's storage, which would not fit)
+x = open(man, encoding='utf-8').read()
+if 'fullBackupContent' not in x:
+    x = x.replace('android:allowBackup="true"', 'android:allowBackup="true"\n        android:fullBackupContent="@xml/backup_rules"\n        android:dataExtractionRules="@xml/data_extraction_rules"\n        android:hasFragileUserData="true"', 1)
+    assert 'fullBackupContent' in x, 'the template has changed: where is allowBackup?'
+open(man, 'w', encoding='utf-8').write(x)
+xml = os.path.join(RES, 'xml')
+os.makedirs(xml, exist_ok=True)
+RULE = '<include domain="sharedpref" path="keep.xml" />'
+open(os.path.join(xml, 'backup_rules.xml'), 'w').write(
+    '<?xml version="1.0" encoding="utf-8"?>\n<full-backup-content>\n    %s\n</full-backup-content>\n' % RULE)
+open(os.path.join(xml, 'data_extraction_rules.xml'), 'w').write(
+    '<?xml version="1.0" encoding="utf-8"?>\n<data-extraction-rules>\n    <cloud-backup>\n        %s\n    </cloud-backup>\n    <device-transfer>\n        %s\n    </device-transfer>\n</data-extraction-rules>\n' % (RULE, RULE))
+
 # version numbers: CI run number, so every build installs over the previous one
-run = os.environ.get('GITHUB_RUN_NUMBER')
+run = os.environ.get('BUILD_NUMBER') or os.environ.get('GITHUB_RUN_NUMBER')
 if run:
     g = os.path.join(AND, 'build.gradle')
     t = open(g, encoding='utf-8').read()

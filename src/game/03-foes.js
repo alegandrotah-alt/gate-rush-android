@@ -1,7 +1,7 @@
 // ---------- the Hollow: how they arrive and what they do ----------
 const hpT=()=>{const m=S.t/60;return 1+m*.08+m*m*.04+m*m*m*.0055+(S.stay?(S.t-S.stay)/60*2.4:0)};
 function spawn(k,x,y,big){if(S.E.length>=(big||FOES[k].boss?MAXE+60:MAXE))return null;const D=FOES[k],d=S.dp,m=D.boss?1+.28*d:hpT()*(d>=1?1.25:1),hp=D.hp*m*(big?11:1),
-  e={k:FI[k],x,y,hp,max:hp,r:D.r*(big?1.5:1),sp:D.sp*(d>=2?1.1:1)*rr(.93,1.07),dmg:D.dmg*(big?1.5:1)*(1+S.t/600*.5),w:D.w*(big?4:1),hv:(D.hv??1)*(big?.15:1),a:0,kx:0,ky:0,vx:0,vy:0,t:rnd()*9,st:0,cd:rr(.5,2.4),hitT:0,cT:0,stun:0,slow:0,psn:0,psnT:0,psnS:'',psnC:0,big:big?1:0,tw:null,id:S.id++,o:rr(-.5,.5),dead:0,near:0,s2:0,n:0};
+  e={k:FI[k],x,y,hp,max:hp,r:D.r*(big?1.5:1),sp:D.sp*(d>=2?1.1:1)*rr(.93,1.07),dmg:D.dmg*(big?1.5:1)*(1+S.t/600*.7),w:D.w*(big?4:1),hv:(D.hv??1)*(big?.15:1),a:0,kx:0,ky:0,vx:0,vy:0,t:rnd()*9,st:0,cd:rr(.5,2.4),hitT:0,cT:0,stun:0,slow:0,psn:0,psnT:0,psnS:'',psnC:0,big:big?1:0,tw:null,id:S.id++,o:rr(-.5,.5),dead:0,near:0,s2:0,n:0};
   e.a=atan2(S.p.y-y,S.p.x-x);if(big){e.tw=[rp(TWK)];if(d>=3){const q=rp(TWK.filter(t=>t!==e.tw[0]));e.tw.push(q)}if(e.tw.includes('swift'))e.sp*=1.5;else e.sp*=1.08}
   S.E.push(e);return e}
 // a place just outside of what you see; ahead: where you are driving to
@@ -51,7 +51,7 @@ function bossLoom(e,dt,dx,dy,d){const hot=e.hp<e.max*.5,sd=e.o>0?1:-1;if(d<170){
   e.s2-=dt;if(e.s2<=0){e.s2=hot?2.3:3;const n=hot?7:5,a=atan2(dy,dx);for(let i=0;i<n;i++)shot(e.x,e.y,a+(i-(n-1)/2)*.2,155,e.dmg*.55,8,3,4);ev('spit',e.x,e.y,1)}
   if(e.cd<=0&&S.G.filter(g=>g.lm).length<(hot?4:3)){e.cd=hot?5:7;const a=rnd()*TAU,x=S.p.x+cos(a)*rr(130,190),y=S.p.y+sin(a)*rr(130,190);redGate(x,y,{lm:e.id,life:22})}return e.sp}
 // walls that walk: rings with a gap, two beams that turn, shells, and its garrison
-function bossKeep(e,dt,dx,dy,d){const hot=e.hp<e.max*.5;e.s2-=dt;if(e.s2<=0){e.st=(e.st+1)%4;const A=e.st;
+function bossKeep(e,dt,dx,dy,d){const hot=e.hp<e.max*.5;if(hot&&S.dp>=5&&!e.half){e.half=1;const q=edge(0),r=spawn('ram',q[0],q[1]);if(r){r.hp=r.max*=.6;ev('horn',e.x,e.y)}}e.s2-=dt;if(e.s2<=0){e.st=(e.st+1)%4;const A=e.st;
     if(A===0){e.s2=4.2;for(let k=0;k<(hot?3:2);k++)S.Z.push({k:'ringT',t:.6+k*1.05,by:e.id,e,n:22,g:rnd()*TAU})}
     else if(A===1){e.s2=5.4;e.beam={a:atan2(dy,dx)+PI/2,t:-1,s:rnd()<.5?-1:1,l:hot?.62:.48};ev('beams',e.x,e.y)}
     else if(A===2){e.s2=3.6;for(let i=0;i<(hot?9:6);i++){const a=rnd()*TAU,l=i?rr(40,210):0;S.Z.push({k:'boom',x:S.p.x+S.p.vx*.5+cos(a)*l,y:S.p.y+S.p.vy*.5+sin(a)*l,r:58,t:1.15+i*.1,T:1.15+i*.1,d:e.dmg*.8,foe:1,by:e.id})}ev('aim',e.x,e.y,1)}

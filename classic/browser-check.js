@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Browser check: loads the built game in headless Chromium on a phone-sized screen, plays a little,
+// Browser check of the first Gate Rush (www/classic.html): loads it in headless Chromium on a phone-sized screen, plays a little,
 // fails on any script error, and measures frame times with the CPU slowed down like a budget phone.
-//   node tools/build.js && node tools/browser-check.js
+//   node tools/build.js && node classic/browser-check.js
 // Note: CI machines have no GPU, so absolute frame rates are far lower than on a real phone.
 // Watch the trend between builds rather than the raw number.
 const fs = require('fs');
@@ -29,7 +29,7 @@ function serve() {
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const srv = await serve();
-  const url = `http://127.0.0.1:${srv.address().port}/?debug`;
+  const url = `http://127.0.0.1:${srv.address().port}/classic.html?debug`;
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 400, height: 820 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

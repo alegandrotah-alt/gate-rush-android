@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Assembles the game from src/ into a single self-contained page.
+// Assembles the first Gate Rush (everything until build 15) from classic/ into one page.
 //   www/classic.html    Gate Rush as it was until build 15, kept as it is. The new game opens it from its menu; both share www/gfx3d and www/music
 // Game scripts in classic/game/ are joined in file-name order into one script, so they share one scope.
 // Images and sounds in classic/assets/ are embedded as data URIs so the page works offline.

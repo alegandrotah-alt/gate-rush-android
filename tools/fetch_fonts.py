@@ -1,4 +1,4 @@
-"""Download the Google Fonts the game uses into www/fonts so the app works offline.
+"""Download the Google Fonts the first Gate Rush (www/classic.html) uses into www/fonts so it works offline. The new game carries its own typeface.
 If the download fails the online <link> stays, so the build never breaks over fonts."""
 import os, re, sys, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -11,7 +11,7 @@ def get(url):
         return r.read()
 
 def main():
-    path = os.path.join(WWW, 'index.html')
+    path = os.path.join(WWW, 'classic.html')
     html = open(path, encoding='utf-8').read()
     m = re.search(r'<link rel="stylesheet" href="(https://fonts\.googleapis\.com/css2\?[^"]+)">', html)
     if not m:

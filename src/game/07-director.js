@@ -1,13 +1,13 @@
 // ---------- who comes when ----------
 // lines: who, from when to when (seconds), how many a minute at the start and at the end, how they come
 const LINES=[
-  ['husk',0,75,34,104,'edge'],['husk',75,205,108,180,'edge'],['husk',212,400,190,330,'edge'],['husk',408,1e9,300,460,'edge'],
-  ['skit',38,200,18,52,'pack'],['skit',220,395,66,130,'pack'],['skit',420,1e9,100,190,'pack'],
+  ['husk',0,75,34,104,'edge'],['husk',75,205,108,180,'edge'],['husk',212,400,185,285,'edge'],['husk',408,1e9,310,520,'edge'],
+  ['skit',38,200,18,52,'pack'],['skit',220,395,62,112,'pack'],['skit',420,1e9,105,210,'pack'],
   ['brute',95,200,3,10,'edge'],['brute',220,400,14,32,'edge'],['brute',412,1e9,28,60,'edge'],
   ['spit',135,200,7,14,'edge'],['spit',230,400,13,22,'edge'],['spit',420,1e9,17,28,'edge'],
   ['gnaw',115,1e9,4,16,'edge'],
   ['wisp',160,205,34,50,'wave'],['wisp',280,360,50,84,'wave'],['wisp',440,1e9,56,130,'wave'],
-  ['lanc',240,400,7,18,'edge'],['lanc',418,1e9,14,30,'edge'],
+  ['lanc',240,400,6,14,'edge'],['lanc',418,1e9,14,30,'edge'],
   ['brood',300,400,10,22,'edge'],['brood',430,1e9,18,40,'edge'],
   ['ward',335,400,4,7,'edge'],['ward',445,1e9,6,12,'edge'],
 ];

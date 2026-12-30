@@ -2,9 +2,10 @@
 // S.E the Hollow, S.B your shots, S.H theirs, S.G gates (yours and red ones), S.X things to pick up, S.Z places where something is or will be, S.ev what just happened (the show plays it and empties it)
 let S=null;
 const MAXE=330,MAXB=460,MAXX=420;
-const xpNeed=l=>round(5+l*5+max(0,l-6)*6+max(0,l-14)*11+max(0,l-24)*22);
+// the first levels come fast: one in the first ten seconds, four in the first minute
+const xpNeed=l=>l<6?[5,9,14,20,27][l-1]:round(5+l*5+max(0,l-6)*6+max(0,l-14)*11+max(0,l-24)*22);
 function newRun(o={}){const k=RIDES[o.ride]?o.ride:'bolt',R=RIDES[k],seed=o.seed??(Math.random()*2**31|0);
-  S={t:0,ride:k,world:WORLDS[o.world]?o.world:'flats',dp:o.dp||0,daily:o.daily||null,seed,rnd:rng(seed),ev:[],E:[],B:[],H:[],G:[],X:[],Z:[],id:1,
+  S={t:0,ride:k,world:WORLDS[o.world]?o.world:'flats',dp:o.dp||0,daily:o.daily||null,seed,rnd:rng(seed),rc:rng(seed*31+77|0),ev:[],E:[],B:[],H:[],G:[],X:[],Z:[],id:1,
     p:{x:0,y:0,vx:0,vy:0,a:-PI/2,hp:R.hp,max:R.hp,inv:0,rush:0,ra:0,still:0,hurtT:0,skin:0,near:0},
     w:[],m:{},c:{},lvl:1,xp:0,need:xpNeed(1),pend:0,kills:0,scrap:0,by:{},mode:'run',pick:null,roll:rank('roll'),ban:rank('ban'),out:{},
     gc:1+rank('gate'),gcT:0,gid:0,over:0,wards:[],boss:null,bosses:0,vx:215,vy:430,wind:null,windT:48,ventT:9,crateT:22,redT:78,dir:{q:[],next:0,n:0},pace:{},fk:{},won:0,stay:0,open:0,evo:0,hs:{},ease:o.ease||0,clean:0,lh:0};
@@ -41,7 +42,7 @@ function blast(x,y,r,d,src,kb,o){const L=[];around(x,y,r,(e,dx,dy)=>{L.push(e,dx
   for(let i=0;i<L.length;i+=3){const e=L[i],q=hypot(L[i+1],L[i+2])||1;hit(e,d,src,L[i+1]/q*(kb||0),L[i+2]/q*(kb||0),o);if(o&&o.stun&&!FOES[FK[e.k]].boss)e.stun=max(e.stun,o.stun);if(o&&o.burn)poison(e,o.burn,2.5,src)}return L.length/3}
 const poison=(e,dps,t,src)=>{if(e.hp<=0)return;e.psn=max(e.psnT>0?e.psn:0,dps)*1;e.psnT=max(e.psnT,t);e.psnS=src};
 function kill(e,src,o){const D=FOES[FK[e.k]],p=S.p;e.hp=0;e.dead=1;S.kills++;S.fk[FK[e.k]]=(S.fk[FK[e.k]]||0)+1;ev('kill',e.x,e.y,e.k,e.big,e);
-  if(D.boss){bossDown(e);return}
+  if(D.boss&&e.boss){bossDown(e);return}
   // shards: one each, or one worth more
   const v=D.xp*(e.big?6:1);if(v)drop('s',e.x,e.y,v);
   if(e.big){S.champs=(S.champs||0)+1;drop('cache',e.x,e.y,1);if(e.tw.includes('burst')){S.Z.push({k:'boom',x:e.x,y:e.y,r:92,t:.5,d:26,foe:1})}if(e.tw.includes('split'))for(let i=0;i<6;i++)spawn('husk',e.x+cos(i)*24,e.y+sin(i)*24)}
@@ -68,5 +69,5 @@ function take(q){if(q.k==='s'){gain(q.v);ev('gem',q.x,q.y,q.v)}
   else if(q.k==='cache'){ev('cache',q.x,q.y);S.scrap+=4;S.pendC=(S.pendC||0)+1}
   else if(q.k==='core'){ev('core',q.x,q.y);S.pendK=(S.pendK||0)+1}}
 function gain(v){S.xp+=v*(1+rank('xp')*.04);while(S.xp>=S.need){S.xp-=S.need;S.lvl++;S.need=xpNeed(S.lvl);S.pend++;ev('level',S.p.x,S.p.y,S.lvl)}}
-function hurt(d,x,y,by){const p=S.p;if(p.inv>0||p.rush>0||S.mode!=='run')return 0;d=max(1,d*(1+S.dp*.08)*(1-.5*S.ease)-S.s.arm);if(S.ride==='bulwark'&&p.still>.35)d*=.67;d=max(1,round(d));p.hp-=d;p.inv=.14;p.hurtT=.25;S.clean=max(S.clean,S.t-S.lh);S.lh=S.t;S.took=(S.took||0)+d;S.lastBy=by||S.lastBy;ev('hurt',p.x,p.y,d,x,y);
+function hurt(d,x,y,by){const p=S.p;if(p.inv>0||p.rush>0||S.mode!=='run')return 0;d=max(1,d*(1+S.dp*.08)*(1-.5*S.ease)-S.s.arm);if(S.ride==='bulwark'&&p.still>.35)d*=.75;d=max(1,round(d));p.hp-=d;p.inv=.2;p.hurtT=.25;S.clean=max(S.clean,S.t-S.lh);S.lh=S.t;S.took=(S.took||0)+d;S.lastBy=by||S.lastBy;ev('hurt',p.x,p.y,d,x,y);
   if(p.hp<=0){if(S.c.skin&&!p.skin&&S.G.some(g=>g.own)){p.skin=1;p.hp=round(p.max*.35);for(const g of S.G.slice())if(g.own)shatter(g);p.inv=1.4;ev('skin',p.x,p.y)}else{p.hp=0;S.mode='dead';ev('dead',p.x,p.y)}}return 1}

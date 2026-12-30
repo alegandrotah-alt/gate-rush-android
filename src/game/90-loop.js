@@ -2,10 +2,10 @@
 const INP={x:0,y:0,plant:0,px:null,py:null};
 function startRun(o){o=o||{};UI.lastRun=o;dropRun();KEPT=null;const e=o.daily||o.dp?0:META.runs===0?1:META.runs===1?.5:0;newRun({ride:o.ride,world:o.world,dp:o.dp,daily:o.daily,seed:o.seed,ease:e});intoRun();if(!o.daily){const g=ghost();if(g)UI.ghM=0}}
 function goOn(){const q=KEPT||readRun();if(!q){openMenu();return}UI.lastRun=q.daily?dailyOf(q.daily):{ride:q.ride,world:q.world,dp:q.dp};unsnap(q);KEPT=null;intoRun();pause(1)}
-function intoRun(){rideCol(S.ride);UI.menu=0;PAUSED=0;for(const i of['menu','sheet','pick','pause','end'])$(i).hidden=true;fxClear();CAM.x=S.p.x;CAM.y=S.p.y;CAM.pz=.16;FX.dim=0;UI.last={};UI.kitS='';UI.ghM=S.t/30|0;UI.ftT=0;UI.svT=0;UI.joy=null;INP.x=INP.y=INP.plant=0;INP.px=INP.py=null;$('gIc').innerHTML=ic('gate');document.documentElement.style.setProperty('--gc',GATES[gKind()].col);$('pauseB').innerHTML=ic('pause',2.6);$('bossb').hidden=true;document.body.classList.remove('boss');loadGround(S.world);loadSheet(0);loadSheet(1);view();hudOn();hud();tune();
-  setTimeout(()=>{if(!UI.menu)for(let i=ATLAS.boss;i<ATLAS.n;i++)loadSheet(i)},6000)}
+function intoRun(){rideCol(S.ride);UI.menu=0;document.body.classList.remove('menu');PAUSED=0;for(const i of['menu','sheet','pick','pause','end'])$(i).hidden=true;fxClear();CAM.x=S.p.x;CAM.y=S.p.y;CAM.pz=.16;FX.dim=0;UI.last={};UI.kitS='';UI.ghM=S.t/30|0;UI.ftT=0;UI.svT=0;UI.joy=null;INP.x=INP.y=INP.plant=0;INP.px=INP.py=null;$('gIc').innerHTML=ic('gate');document.documentElement.style.setProperty('--gc',GATES[gKind()].col);$('pauseB').innerHTML=ic('pause',2.6);$('bossb').hidden=true;document.body.classList.remove('boss');loadGround(S.world);loadSheet(0);loadSheet(1);view();hudOn();hud();tune();
+  const big=()=>{for(let i=ATLAS.boss;i<ATLAS.n;i++)loadSheet(i)};if(S.boss||S.t>120)big();else setTimeout(()=>{if(!UI.menu)big()},6000)}
 // how much of the field can be seen: they come from just outside of it
-function view(){CAM.cy=UI.menu?(document.body.classList.contains('land')?.62:.44):.5;if(!S)return;const z=baseZ()*.93;S.vx=VW_.w/z/2;S.vy=VW_.h/z/KY/2}
+function view(){CAM.cy=.5;CAM.cx=.5;if(UI.menu){const h=document.querySelector('.hp');if(h){const r=h.getBoundingClientRect();CAM.cy=(r.top+r.height*.80)/VW_.h;CAM.cx=(r.left+r.width/2)/VW_.w}}if(!S)return;const z=baseZ()*.93;S.vx=VW_.w/z/2;S.vy=VW_.h/z/KY/2}
 // ---------- one picture after the other ----------
 const STEP=1/60;let lastT=0,acc=0,cov=0,NOW=0;
 const covered=()=>!$('pick').hidden||!$('pause').hidden||!$('end').hidden||!$('sheet').hidden;
@@ -17,11 +17,12 @@ function frame(now){requestAnimationFrame(frame);const raw=(now-lastT)/1000;last
       if((UI.ftT+=dt)>.5){UI.ftT=0;ghostTick();teach();for(const f of feats()){if(f.r)call(RIDES[f.r].n+' is yours','gold',f.d);else if(f.w)call(WORLDS[f.w].n+' is open','gold',f.d);else call(f.n,'gold',f.d);snd('cache',.6)}}
       if((UI.svT+=dt)>4){UI.svT=0;saveRun()}}
     // what comes up between two steps
+    if(S.mode!=='pick'&&!$('pick').hidden)hidePick();
     if(!UI.menu&&!PAUSED){if(S.mode==='pick'&&$('pick').hidden&&$('sheet').hidden){if((UI.pkW=(UI.pkW||0)+dt)>(FX.slow>0?.5:.12)){UI.pkW=0;UI.joy=null;saveRun();showPick()}}else if(S.mode==='won'&&$('end').hidden){if((UI.pkW=(UI.pkW||0)+dt)>1.8){UI.pkW=0;UI.joy=null;saveRun();showWon()}}else if(S.mode==='dead'&&!S.done){if((UI.pkW=(UI.pkW||0)+dt)>1.7){UI.pkW=0;endRun()}}else UI.pkW=0}
     if(S.mode==='dead'&&FX.slow>0)FX.slow-=dt;
     if(UI.menu){S.p.x=sin(FX.t*.13)*16;S.p.y=cos(FX.t*.17)*10;if(S.G[0])S.G[0].t+=dt}
     // behind a page that lies over it the field comes to rest and isn't drawn any more
-    if(cov>1.4&&!UI.redraw)return;UI.redraw=0;const sl=FX.stop>0&&live?.15:FX.slow>0?.45:1;events();fxStep(dt*sl);draw(dt*sl);if(!UI.menu){if(!c)callTick(dt);if((UI.hd=(UI.hd||0)+1)%3===0||S.mode!=='run')hud()}
+    if(cov>1.4&&!UI.redraw)return;UI.redraw=0;const sl=FX.stop>0&&live?.15:FX.slow>0?.45:1;events();fxStep(dt*sl);draw(dt*sl);joyDraw();if(!UI.menu){if(!c)callTick(dt);if((UI.hd=(UI.hd||0)+1)%3===0||S.mode!=='run')hud()}
   }catch(e){oops(e)}}
 // a picture that fails is counted, what only passes by is dropped, and the game goes on
 const ERRS=[];function oops(e){ERRS.push(String(e&&e.stack||e).slice(0,600));if(ERRS.length>20)ERRS.length=20;try{fxClear();if(S)S.ev.length=0}catch(_){}if(ERRS.length<4&&typeof console!=='undefined')console.error('GR',e)}
@@ -29,8 +30,10 @@ const ERRS=[];function oops(e){ERRS.push(String(e&&e.stack||e).slice(0,600));if(
 function pace(raw,live){PERF.n++;if(SET.fps){PERF.f=(PERF.f||0)+raw;PERF.c=(PERF.c||0)+1;if(PERF.f>.5){$('fps').textContent=round(PERF.c/PERF.f)+' a second';PERF.f=PERF.c=0}}
   if(!live||raw>.25||SET.q!=='auto'||!gl){return}PERF.avg+=(raw*1000-PERF.avg)*.02;if(PERF.avg>21.5){PERF.slow+=raw;if(PERF.slow>2.4){PERF.slow=0;PERF.avg=17;if(!PERF.low&&PERF.cut<2){PERF.cut++;measure()}else if(!PERF.low){PERF.low=1;PERF.cut=1;measure()}else if(PERF.cut<3){PERF.cut++;measure()}}}else PERF.slow=max(0,PERF.slow-raw*.5)}
 PERF.cut=0;
-function measure(){if(!DOM)return;const w=innerWidth,h=innerHeight;if(w<50||h<50)return;VW_.w=w;VW_.h=h;const px=devicePixelRatio||1,cap=SET.q==='low'?1.25:SET.q==='high'?2.25:[2,1.6,1.3,1][PERF.cut]||1;VW_.d=min(px,cap,sqrt(3.4e6/(w*h)));const land=w>h*1.02,was=document.body.classList.contains('land');document.body.classList.toggle('land',land);glSize();view();UI.top=land?(S&&S.boss?116:84):S&&S.boss?166:116;UI.bot=land?30:118;UI.redraw=1;if(land!==was&&UI.menu&&S&&$('mBody').firstChild)show(TAB)}
+function measure(){if(!DOM)return;const w=innerWidth,h=innerHeight;if(w<50||h<50)return;VW_.w=w;VW_.h=h;const px=devicePixelRatio||1,cap=SET.q==='low'?1.25:SET.q==='high'?2.25:[2,1.6,1.3,1][PERF.cut]||1;VW_.d=min(px,cap,sqrt(3.4e6/(w*h)));const land=w>h*1.02,was=document.body.classList.contains('land');document.body.classList.toggle('land',land);glSize();view();UI.top=land?(S&&S.boss?104:84):S&&S.boss?166:116;UI.bot=land?30:118;UI.redraw=1;if(land!==was&&UI.menu&&S&&$('mBody').firstChild)show(TAB)}
 // ---------- hands ----------
+// the ring under the thumb: moved, never laid out anew
+function joyDraw(){const j=UI.joy,e=$('joy'),on=!!j&&!covered()&&!UI.menu&&hypot(j.x-j.x0,j.y-j.y0)>6;if(on===e.hidden)e.hidden=!on;if(on){e.style.transform=`translate(${j.x0|0}px,${j.y0|0}px)`;e.firstElementChild.style.transform=`translate(${j.x-j.x0|0}px,${j.y-j.y0|0}px)`}}
 // the first finger steers, wherever it lands; the stick comes along when it goes further. A short tap plants a gate, and so does a second finger
 const JR=52,PT={};
 function stick(){if(UI.auto){UI.auto(INP);return}const j=UI.joy;if(j){const dx=j.x-j.x0,dy=j.y-j.y0,l=hypot(dx,dy);if(l<7){INP.x=INP.y=0}else{const k=min(1,(l-5)/(JR*.62));INP.x=dx/l*k;INP.y=dy/l*k}}else{let x=(KEYS.ArrowRight||KEYS.KeyD?1:0)-(KEYS.ArrowLeft||KEYS.KeyA?1:0),y=(KEYS.ArrowDown||KEYS.KeyS?1:0)-(KEYS.ArrowUp||KEYS.KeyW?1:0);if(!x&&!y&&PAD.x!=null){x=PAD.x;y=PAD.y}const l=hypot(x,y);INP.x=l>1?x/l:x;INP.y=l>1?y/l:y}}

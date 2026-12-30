@@ -12,7 +12,7 @@ function pool(){const L=[],nw=S.w.length,nm=Object.keys(S.m).length;
       // the module that makes one of your weapons into something else comes up more often
       const need=S.w.some(w=>WEAP[w.k].ev.m===id);L.push({k:'m',id,l:1,p:need?1.5:.62})}
   return L}
-function deal(n,L){const out=[];while(out.length<n&&L.length){let t=0;for(const c of L)t+=c.p;let r=rnd()*t,i=0;while(i<L.length-1&&(r-=L[i].p)>0)i++;out.push(L.splice(i,1)[0])}return out}
+function deal(n,L){const out=[];while(out.length<n&&L.length){let t=0;for(const c of L)t+=c.p;let r=S.rc()*t,i=0;while(i<L.length-1&&(r-=L[i].p)>0)i++;out.push(L.splice(i,1)[0])}return out}
 const cards=()=>3+rank('pick');
 function offer(why){const L=pool();let c;
   if(why==='core'){c=deal(3,CK.filter(k=>!S.c[k]).map(id=>({k:'c',id,l:1,p:1})))}

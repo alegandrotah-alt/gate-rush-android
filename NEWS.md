@@ -1,0 +1,5 @@
+- Gate Rush is a new game: one thumb steers, your weapons fire by themselves, and the Hollow come from every side. Ten minutes, three bosses.
+- The gates are yours now. Plant one anywhere: shots that go through come out as two, as saws, as something that hunts. Drive through it yourself and you break out.
+- Seven rides with a gate of their own, twelve weapons that each become something else, three worlds, five depths.
+- It plays upright and sideways, and a run goes on where it was when you close the app.
+- The game you know is still here: Settings, then The first Gate Rush. Your records and coins there stay, and some of it came along as scrap.

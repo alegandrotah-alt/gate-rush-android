@@ -43,7 +43,7 @@ void main(){int k=int(m.y+.5);
    float x=abs(qq.x),y=(1.-qq.y)*.5,n=h(floor(vec2(qq.x*26.,y*9.-T*2.2)))*.5+h(floor(vec2(qq.x*61.,y*4.+T*1.3)))*.35;float e=1.-smoothstep(.86,1.,x);float v=((1.-y)*(.62+.55*n)+pow(1.-y,14.)*.8)*e+pow(x,26.)*.6*(1.-y);v*=.88+.12*sin(T*7.+qq.x*4.);o=vec4(col.rgb*v*col.a*.95+vec3(1.)*pow(1.-y,26.)*e*.5*col.a,min(.86,v*.86)*col.a);}
  else if(k==5){float v=texture(X,uv).a;o=vec4(col.rgb*v,v)*col.a;}
  else{ // a beam: white inside
-   float y=abs(qq.y),v=exp(-y*y*5.),c=exp(-y*y*60.);float w=.85+.15*sin(qq.x*30.-T*40.);o=vec4((col.rgb*v*.8+vec3(1.)*c)*col.a*w,0.);}
+   float y=abs(qq.y),v=exp(-y*y*5.),c=exp(-y*y*60.);float w=.85+.15*sin(qq.x*30.-T*40.);o=vec4((col.rgb*v*.95+vec3(1.)*c)*col.a*w,min(.8,v*.75)*col.a);}
 }`;
 const VQ=`#version 300 es
 layout(location=0) in vec2 q;out vec2 u;void main(){u=q*.5+.5;gl_Position=vec4(q,0.,1.);}`;

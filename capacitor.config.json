@@ -2,9 +2,9 @@
   "appId": "com.gaterush.game",
   "appName": "Gate Rush",
   "webDir": "www",
-  "backgroundColor": "#05070c",
+  "backgroundColor": "#060a14",
   "android": {
-    "backgroundColor": "#05070c",
+    "backgroundColor": "#060a14",
     "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false
