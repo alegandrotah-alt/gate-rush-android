@@ -10,7 +10,7 @@ const angD=(a,b)=>{let d=(b-a)%TAU;if(d>PI)d-=TAU;if(d<-PI)d+=TAU;return d};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // ---------- what lasts: kept twice in the browser (more copies: 80-vault.js) ----------
 const KM='gaterush-s1',KS='gaterush-s1-set';
-const freshMeta=()=>({scrap:0,runs:0,kills:0,best:{},won:{},depth:{},res:{},own:{bolt:1,rivet:1},ride:'bolt',world:'flats',dp:0,feats:{},seen:{},tips:{},gh:{},hist:[],born:Date.now()});
+const freshMeta=()=>({scrap:0,runs:0,kills:0,best:{},won:{},depth:{},res:{},own:{bolt:1,rivet:1},ride:'bolt',world:'flats',dp:0,feats:{},pb:{},wr:{},fk:{},tips:{},gh:{},hist:[],daily:null,news:0,born:Date.now()});
 let META=freshMeta(),SET={mus:.55,sfx:.75,shake:1,flash:1,nums:1,q:'auto',vib:1,fps:0,hand:0};
 const readKey=k=>{try{const m=JSON.parse(localStorage.getItem(k)||'null');return m&&typeof m==='object'?m:null}catch(e){return null}};
 {const m=readKey(KM)||readKey(KM+'-b');if(m)META=Object.assign(META,m);const s=readKey(KS);if(s)Object.assign(SET,s)}

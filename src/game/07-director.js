@@ -14,7 +14,7 @@ const LINES=[
 const champPool=()=>{const t=S.t,L=['husk','skit'];if(t>95)L.push('brute');if(t>140)L.push('spit');if(t>250)L.push('lanc');if(t>310)L.push('brood','gnaw');return t>200?L.slice(1):L};
 const BOSST=[200,400,600],bossT=i=>BOSST[i]*(S.dp>=5?.8:1);
 function director(dt){const D=S.dir,t=S.t,load=S.E.length/MAXE,calm=S.boss?.45:t-(S.pace.boss||-99)<9?.25:1;
-  for(let i=0;i<LINES.length;i++){const L=LINES[i];if(t<L[1]||t>=L[2])continue;const f=min(1,(t-L[1])/(min(L[2],L[1]+240)-L[1])),per=lerp(L[3],L[4],f)/60*calm*(S.dp>=1?1.1:1)*(S.stay?1.25:1);
+  for(let i=0;i<LINES.length;i++){const L=LINES[i];if(t<L[1]||t>=L[2])continue;const f=min(1,(t-L[1])/(min(L[2],L[1]+240)-L[1])),per=lerp(L[3],L[4],f)/60*calm*(S.dp>=1?1.1:1)*(S.stay?1.25:1)*(1-.35*S.ease*max(0,1-t/240));
     D[i]=(D[i]??rnd())+per*dt;const pk=L[5]==='pack'?6+(t/120|0):L[5]==='wave'?7:1;
     if(D[i]>=pk){D[i]-=pk;if(load>.94){D[i]=0;continue}
       if(L[5]==='edge'){const q=edge(rnd()<.4);spawn(L[0],q[0],q[1])}
@@ -31,7 +31,7 @@ function director(dt){const D=S.dir,t=S.t,load=S.E.length/MAXE,calm=S.boss?.45:t
   // red gates: optional, never closer than the edge of what you see
   S.redT-=dt;if(S.redT<=0&&!S.boss){S.redT=rr(58,72);const q=edge(1);redGate(lerp(S.p.x,q[0],.92),lerp(S.p.y,q[1],.92))}
   // a crate now and then: what is in it can be seen
-  S.crateT-=dt;if(S.crateT<=0){S.crateT=rr(30,42);const q=edge(rnd()<.6),r=rnd(),low=S.p.hp<S.p.max*.5;drop(low?(r<.8?'fix':'bomb'):r<.5?'fix':r<.8?'mag':'bomb',lerp(S.p.x,q[0],.85),lerp(S.p.y,q[1],.85),1)}
+  S.crateT-=dt;if(S.crateT<=0){S.crateT=rr(30,42);const q=edge(rnd()<.6),r=rnd(),low=S.p.hp<S.p.max*.5,old=S.X.filter(x=>x.k==='fix'||x.k==='mag'||x.k==='bomb');if(old.length>2)S.X.splice(S.X.indexOf(old[0]),1);drop(low?(r<.8?'fix':'bomb'):r<.5?'fix':r<.8?'mag':'bomb',lerp(S.p.x,q[0],.85),lerp(S.p.y,q[1],.85),1)}
   hazard(dt)}
 // the one thing that is different about each world
 function hazard(dt){const p=S.p,h=WORLDS[S.world].haz;if(h==='storm'){S.windT-=dt;if(S.wind){if(S.windT<=0){S.wind=null;S.windT=rr(42,60);ev('calm',p.x,p.y)}}else if(S.windT<=0){const a=rnd()*TAU;S.wind={x:cos(a),y:sin(a),a};S.windT=13;ev('storm',p.x,p.y,a)}}

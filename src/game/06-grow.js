@@ -1,7 +1,7 @@
 // ---------- growing: what you may choose, and what a choice does ----------
 // a card: {k:'w'|'m'|'c'|'x', id, l: the level it leads to}
 const owned=(k,id)=>k==='w'?(hasW(id)||{l:0}).l:k==='m'?S.m[id]||0:0;
-const wText=(id,l)=>{const D=WEAP[id];if(l<=1)return D.d;const u=D.u[l-2]||{};return Object.keys(u).map(q=>WTX[q](u[q],id)).filter(Boolean).join(', ')};
+const wText=(id,l)=>{const D=WEAP[id];if(l<=1)return D.d;const u=D.u[l-2]||{};return Object.keys(u).map(q=>WTX[q](u[q],id,l)).filter(Boolean).join(', ')};
 const mText=(id,l)=>{const M=MODS[id],v=M.raw?+(M.v*l).toFixed(2):round(M.v*l*100);return M.d(v)};
 // everything that could come up now
 function pool(){const L=[],nw=S.w.length,nm=Object.keys(S.m).length;

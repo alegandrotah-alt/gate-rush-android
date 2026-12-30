@@ -1,8 +1,8 @@
 // ---------- the show: turns the field into quads, and what just happened into sparks, light and sound ----------
 const LOOK={
-  flats:{amb:[.56,.47,.45],figs:[.86,.80,.82],vig:[.10,.025,.01],lift:[.3,.06,0],ember:0,wet:.45,dust:'#d08a58',col:'#ff9a5a',lamp:[1,.86,.7]},
-  cryo:{amb:[.50,.60,.78],figs:[.80,.88,1.02],vig:[0,.03,.09],lift:[0,.06,.24],ember:0,wet:2.4,dust:'#d8ecff',col:'#7fd0ff',lamp:[.8,.92,1]},
-  cinder:{amb:[.62,.56,.58],figs:[.86,.80,.84],vig:[.09,.012,0],lift:[.24,.03,0],ember:1,wet:.9,dust:'#ff8a3a',col:'#ff6a2a',lamp:[1,.84,.66]},
+  flats:{amb:[.72,.62,.60],figs:[1.22,1.14,1.16],foe:[.86,1,1.2],vig:[.10,.025,.01],lift:[.3,.06,0],ember:0,wet:.45,dust:'#d08a58',col:'#ff9a5a',lamp:[.84,.86,1]},
+  cryo:{amb:[.58,.68,.86],figs:[1.12,1.18,1.32],foe:[1.16,.98,.9],vig:[0,.03,.09],lift:[0,.06,.24],ember:0,wet:2.4,dust:'#d8ecff',col:'#7fd0ff',lamp:[.8,.92,1]},
+  cinder:{amb:[.82,.74,.76],figs:[1.24,1.16,1.20],foe:[.86,1,1.2],vig:[.09,.012,0],lift:[.24,.03,0],ember:1,wet:.9,dust:'#ff8a3a',col:'#ff6a2a',lamp:[.86,.88,1]},
 };
 const CAM={x:0,y:0,z:.85,sh:0,sx:0,sy:0,pz:0,k:1};
 const FX={t:0,ed:0,flash:0,dim:1,ab:0,sat:1.08,L:[],N:[],D:[],slow:0,stop:0,combo:0,comboT:0,gemP:0,gemT:0,seen:{}};
@@ -37,7 +37,7 @@ const SHC=[[.25,.72,1],[.25,1,.62],[1,.32,.88]];
 // ---------- one picture ----------
 function draw(dt){if(!S)return;const p=S.p,W=S.world,K=LOOK[W],t=FX.t;qn=0;ln=0;
   // the camera runs a little ahead and steps back in a rush and for a boss
-  const ax=p.x+p.vx*.16,ay=p.y+p.vy*.16,f=1-exp(-6*dt);CAM.x+=(ax-CAM.x)*f;CAM.y+=(ay-CAM.y)*f;const bz=baseZ(),bx=(p.rush>0?-.07:0)+(S.boss?-.07:0)+(UI.menu?.12:0);CAM.pz+=(bx-CAM.pz)*(1-exp(-3.4*dt));CAM.z=bz*(1+CAM.pz);if(CAM.sh>.05){CAM.sh*=exp(-7.5*dt);const a=t*61;CAM.sx=sin(a*1.31)*CAM.sh;CAM.sy=cos(a*1.73)*CAM.sh*.8}else CAM.sx=CAM.sy=0;
+  const ax=p.x+p.vx*.16,ay=p.y+p.vy*.16,f=1-exp(-6*dt);CAM.x+=(ax-CAM.x)*f;CAM.y+=(ay-CAM.y)*f;const bz=baseZ(),bx=(p.rush>0?-.07:0)+(S.boss?-.07:0)+(UI.menu?1.35:0);CAM.pz+=(bx-CAM.pz)*(1-exp(-3.4*dt));CAM.z=bz*(1+CAM.pz);if(CAM.sh>.05){CAM.sh*=exp(-7.5*dt);const a=t*61;CAM.sx=sin(a*1.31)*CAM.sh;CAM.sy=cos(a*1.73)*CAM.sh*.8}else CAM.sx=CAM.sy=0;
   // ---- on the ground
   for(const d of FX.D){flat(d.k,d.x,d.y,d.r,d.c,d.a*min(1,(d.T-d.t)/6),3,d.rot);if(d.hot>0&&d.t<d.hot)flat(d.k,d.x,d.y,d.r*.7,C_.blood,(1-d.t/d.hot)*.7,2,d.rot)}
   deco(1);
@@ -51,7 +51,7 @@ function draw(dt){if(!S)return;const p=S.p,W=S.world,K=LOOK[W],t=FX.t;qn=0;ln=0;
   gatesDraw(t);
   // ---- shots of theirs lie bright on everything, so they come later; first everybody who stands, from the back to the front
   const O=ORD;O.length=0;const E=S.E,xl=VW_.w/CAM.z/2+90,yl=VW_.h/CAM.z/KY/2+120;
-  for(const e of E)if(abs(e.x-CAM.x)<xl&&abs(e.y-CAM.y)<yl){e._k=1;O.push(e)}for(const g of S.G){const c=cos(g.a)*g.hw,s=sin(g.a)*g.hw;for(const q of[-1,1])O.push({_k:2,y:g.y+s*q,x:g.x+c*q,g})}for(const x of S.X)if(x.k!=='s'&&abs(x.x-CAM.x)<xl&&abs(x.y-CAM.y)<yl){x._k=3;O.push(x)}for(const d of DEC)if(abs(d.x-CAM.x)<xl&&abs(d.y-CAM.y)<yl)O.push(d);YOU.x=p.x;YOU.y=p.y;if(S.mode!=='dead')O.push(YOU);
+  for(const e of E)if(abs(e.x-CAM.x)<xl&&abs(e.y-CAM.y)<yl){e._k=1;O.push(e)}for(const g of S.G){const c=cos(g.a)*g.hw,s=sin(g.a)*g.hw;for(const q of[-1,1])O.push({_k:2,y:g.y+s*q,x:g.x+c*q,g})}for(const x of S.X)if(x.k!=='s'&&abs(x.x-CAM.x)<xl&&abs(x.y-CAM.y)<yl){x._k=3;O.push(x)}for(const d of DEC)if(abs(d.x-CAM.x)<xl&&abs(d.y-CAM.y)<yl)O.push(d);YOU.x=p.x;YOU.y=p.y;if(S.mode!=='dead'&&!UI.menu)O.push(YOU);
   for(const w of S.w)if(w.k==='saws'&&w.L)for(let i=0;i<w.L.length;i+=2)O.push({_k:5,x:w.L[i],y:w.L[i+1],r:w.v.ar*S.s.ar});else if(w.k==='drones'&&w.L)for(const o of w.L){o._k=6;O.push(o)}
   O.sort(byY);
   // shards lie flat under everybody
@@ -69,21 +69,21 @@ FX.storm=0;FX.hurt=0;
 // one of those who stand
 function one(o,t){switch(o._k){
   case 1:{const k=FK[o.k],D=FOES[k],T=ATLAS.t[k];let s=SZ[k]*(o.big?1.55:1),fl=o.hitT>0?min(.85,o.hitT*9):0,sp=k==='wisp'?7:D.boss?3.4:o.stun>0?0:o.sp*.12,fr=(o.t*sp|0)%T.f,h=k==='wisp'?26+sin(o.t*4)*4:0,a=o.a;if(o.st===1&&(k==='lanc'||k==='ram'))s*=1+.03*sin(t*40);const bn=o.slow>0?.86:1;
-    let r=1,g=1,b=1;if(o.psnT>0){r=.75;g=1.15;b=.6}if(o.stun>0){r*=.8;g*=.95;b*=1.25}if(o.big){r*=1.12;g*=.96;b*=.9;flat('ring',o.x,o.y,o.r*1.7,C_.gold,.55+.2*sin(t*5),2,t);lamp(o.x,o.y,90,C_.gold,.4)}
+    let[r,g,b]=LOOK[S.world].foe;if(o.psnT>0){r=.75;g=1.15;b=.6}if(o.stun>0){r*=.8;g*=.95;b*=1.25}if(o.big){r*=1.12;g*=.96;b*=.9;flat('ring',o.x,o.y,o.r*1.7,C_.gold,.55+.2*sin(t*5),2,t);lamp(o.x,o.y,90,C_.gold,.4)}
     const pop=o.t0==null?(o.t0=t,0):min(1,(t-o.t0)*5);figQ(k,k==='loom'?((t*6)|0)%T.d:dirOf(a,T.d),fr,o.x,o.y,s*(.6+.4*pop),1,fl,h,.44,r,g,b);
     if(D.boss){lamp(o.x,o.y,250,C_.red,.75);if(o.stun>0)for(let i=0;i<4;i++){const n=t*3+i*1.57;face('star',o.x+cos(n)*46,o.y+sin(n)*30,130,8,C_.gold,.9,2,n)}}else if(o.big||k==='ward')lamp(o.x,o.y,o.k===FI.ward?130:70,C_.red,.45,40);else if(((o.id&3)===0))lamp(o.x,o.y,46,C_.blood,.22);
     if(o.st===1){const l=k==='ram'?460:235,c=cos(o.a),s_=sin(o.a);for(let i=1;i<7;i++){const q=i/7*l;flat('chev',o.x+c*q,o.y+s_*q,k==='ram'?30:13,C_.red,.25+.6*((t*3-i*.15)%1+1)%1,2,o.a)}}
     if((o.big||D.boss)&&o.hp<o.max&&!D.boss)bar(o.x,o.y,o.r*2.4+34,o.hp/o.max,C_.gold,o.r*2);if(o.beam)beamsDraw(o,t);break}
-  case 2:{const g=o.g,n='post_'+g.k,h=min(1,g.t*4),a=g.own?1:1;figQ(ATLAS.t[n]?n:'post_red',0,0,o.x,o.y,g.lm?46:58,h,g.t<.12?.8:0,(1-h)*-20,.4);break}
+  case 2:{const g=o.g,n='post_'+g.k,h=min(1,g.t*4),a=g.own?1:1;figQ(ATLAS.t[n]?n:'post_red',0,0,o.x,o.y,g.lm?46:58,h,g.t<.12?.8:0,(1-h)*-20,.4,.8,.8,.8);break}
   case 3:{const b=sin(t*3.4)*2.4+4,k=o.k,big=k==='cache'||k==='core';flat('glow',o.x,o.y,big?46:30,k==='fix'?C_.mint:k==='mag'?C_.blue:k==='core'?C_.ice:C_.gold,.5+.18*sin(t*4));if(big){face('glow',o.x,o.y,48,26,k==='core'?C_.ice:C_.gold,.35,2,0,2.6);lamp(o.x,o.y,150,k==='core'?C_.blue:C_.gold,.9)}else lamp(o.x,o.y,80,k==='fix'?C_.mint:k==='mag'?C_.blue:C_.gold,.5);figQ(k,0,k==='core'?(t*8|0)%4:0,o.x,o.y,big?50:38,1,0,b,.4);break}
   case 4:you(t);break;
   case 5:{const s=o.r*3.1;figQ('saw',0,(t*34|0)%4,o.x,o.y,s,1,0,7,.35);if(HQ())lamp(o.x,o.y,40,C_.gold,.25);break}
   case 6:figQ('drone',dirOf(o.a,8),0,o.x,o.y,32,1,0,28+sin(t*5+o.x)*3,.35);break;
-  case 7:figQ(o.n,0,0,o.x,o.y,o.s,1,0,0,.42);break}}
+  case 7:figQ(o.n,0,0,o.x,o.y,o.s,1,0,0,.42,.72,.72,.76);break}}
 function you(t){const p=S.p,R=S.ride,c=RCOL[R],T=ATLAS.t[R],v=hypot(p.vx,p.vy),h=R==='rivet'||R==='bulwark'?0:5+sin(t*3)*1.6,ru=p.rush>0;
-  lamp(p.x,p.y,ru?270:215,LOOK[S.world].lamp,ru?1:.74);lamp(p.x+cos(p.a)*92,p.y+sin(p.a)*92,118,LOOK[S.world].lamp,.42);
-  if(ru){for(let i=3;i>0;i--)figQ(R,dirOf(p.a,16),0,p.x-p.vx*.018*i,p.y-p.vy*.018*i,66,.26/i,1,h,0,c[0],c[1],c[2]);face('flare',p.x,p.y,h+12,54,c,.7,2,t*2);flat('glow',p.x,p.y,70,c,.7)}
-  if(p.inv>.2&&!ru&&sin(t*40)>0)figQ(R,dirOf(p.a,16),0,p.x,p.y,66,1,.55,h);else figQ(R,dirOf(p.a,16),0,p.x,p.y,66,1,p.hurtT>0?p.hurtT*3:0,h,.5);
+  lamp(p.x,p.y,ru?270:215,LOOK[S.world].lamp,ru?.9:.5);lamp(p.x+cos(p.a)*92,p.y+sin(p.a)*92,118,LOOK[S.world].lamp,.36);
+  if(ru){for(let i=3;i>0;i--)figQ(R,dirOf(p.a,16),0,p.x-p.vx*.018*i,p.y-p.vy*.018*i,76,.26/i,1,h,0,c[0],c[1],c[2]);face('flare',p.x,p.y,h+12,54,c,.7,2,t*2);flat('glow',p.x,p.y,70,c,.7)}
+  flat('thin',p.x,p.y,31,c,.42+.1*sin(t*4));flat('glow',p.x,p.y,40,c,.22);if(p.inv>.2&&!ru&&sin(t*40)>0)figQ(R,dirOf(p.a,16),0,p.x,p.y,76,1,.55,h);else figQ(R,dirOf(p.a,16),0,p.x,p.y,76,1,p.hurtT>0?p.hurtT*3:0,h,.5,1.06,1.06,1.06);
   // burners
   if(v>20&&R!=='rivet'&&R!=='bulwark'&&FX.t2){const a=p.a+PI;for(const s of R==='zephyr'||R==='nova'?[0]:[-1,1])pt('puff',2,p.x+cos(a)*24-sin(a)*s*9,p.y+sin(a)*24+cos(a)*s*9,h+5,cos(a)*v*.5,sin(a)*v*.5,0,.22,ru?9:5,1,c,.55)}else if(v>20&&FX.t2&&Math.random()<.5)pt('smoke',3,p.x-cos(p.a)*18,p.y-sin(p.a)*18,2,0,0,14,.7,5,16,HEX(LOOK[S.world].dust),.16);
   // hull under it, and a small light while a gate is ready
@@ -91,7 +91,7 @@ function you(t){const p=S.p,R=S.ride,c=RCOL[R],T=ATLAS.t[R],v=hypot(p.vx,p.vy),h
 // a bar on the field: h above the ground
 function bar(x,y,w,q,c,h){const z=CAM.z,[X,Y]=sxy(x,y),b=max(2,2.6*z),W=w*z/2,YY=Y-h*z*(h<0?1:1.25);const u=FXU.cell;quad(X,YY,W+1.5,0,0,b+1.5,u[0]+.02,u[1]+.03,u[2]-.02,u[3]-.03,0,3,.02,.02,.03,.8,0,0);q=clamp(q,0,1);if(q>0)quad(X-W+W*q,YY,W*q,0,0,b,u[0]+.02,u[1]+.03,u[2]-.02,u[3]-.03,0,3,c[0],c[1],c[2],1,0,0)}
 // ---- gates: a curtain of light between two posts, its foot on the ground
-function gatesDraw(t){for(const g of S.G){const c=GCOL[g.k]||GCOL.red,k=min(1,g.t*3.2),hp=g.own?g.hp/100:g.open?1:min(1,g.life/6),w=g.hw*k,A=sxy(g.x-cos(g.a)*w,g.y-sin(g.a)*w),B=sxy(g.x+cos(g.a)*w,g.y+sin(g.a)*w),H=(g.lm?34:44)*CAM.z*(.55+.45*hp),fl=hp<.25&&sin(t*22)>0?.35:1,a=(g.own?.95:.85)*k*fl*(.45+.55*hp);
+function gatesDraw(t){for(const g of S.G){const c=GCOL[g.k]||GCOL.red,k=min(1,g.t*3.2),hp=g.own?g.hp/100:g.open?1:min(1,g.life/6),w=g.hw*k,A=sxy(g.x-cos(g.a)*w,g.y-sin(g.a)*w),B=sxy(g.x+cos(g.a)*w,g.y+sin(g.a)*w),H=(g.lm?38:52)*CAM.z*(.6+.4*hp),fl=hp<.25&&sin(t*22)>0?.35:1,a=(g.own?.95:.85)*k*fl*(.45+.55*hp);
     // where shots will come out: chevrons on the ground, towards the side away from you
     const n=((S.p.x-g.x)*g.nx+(S.p.y-g.y)*g.ny)>0?-1:1;if(g.own)for(let i=0;i<3;i++){const u=((t*.9+i/3)%1);flat('chev',g.x+g.nx*n*(14+u*34),g.y+g.ny*n*(14+u*34),7,c,.5*(1-u)*hp,2,atan2(g.ny*n,g.nx*n))}
     quad((A[0]+B[0])/2,(A[1]+B[1])/2-H/2,(B[0]-A[0])/2,(B[1]-A[1])/2,0,H/2,0,0,1,1,0,4,c[0],c[1],c[2],a,0,0);flat('glow',g.x,g.y,w*1.25,c,.38*k*hp,2,g.a,.35);lamp(g.x,g.y,g.lm?130:190,c,.95*k*fl*(.4+.6*hp));
@@ -101,9 +101,9 @@ function beamsDraw(o,t){const b=o.beam,on=b.t>0,L=390;for(let i=0;i<2;i++){const
 // ---- shots
 function shotsDraw(t){const B=S.B;let li=0;for(const b of B){const v=hypot(b.vx,b.vy)||1,a=atan2(b.vy*KY,b.vx),gc=b.gn&&b.g.length?GCOL[gKind()]:null;
     if(b.lob){const u=1-b.t/b.T,h=sin(u*PI)*95;figQ(b.k==='well'?'core':b.k==='saw'?'saw':'mine',0,(t*20|0)%4,b.x,b.y,b.big?30:22,1,0,h,.3);if(b.k==='well'||gc)face('glow',b.x,b.y,h+4,16,gc||C_.vio,.8);if(FX.t2)pt('smoke',3,b.x,b.y,h,0,0,0,.5,4,9,C_.smoke,.4);flat('warn',b.tx,b.ty,b.ar*.6,gc||C_.gold,.12);continue}
-    let c=C_.blue,r=6,k='streak',l=2.2;switch(b.k){case'bolter':c=C_.ice;r=6.5;break;case'drones':c=C_.gold;r=5;break;case'flak':c=b.fire?C_.fire:C_.hot;r=5;break;case'saw':figQ('saw',0,(t*34|0)%4,b.x,b.y,max(24,b.r*3),1,0,8,.3);if(gc)face('glow',b.x,b.y,8,13,gc,.5);continue;
+    let c=C_.blue,r=6,k='streak',l=2.2;switch(b.k){case'bolter':c=C_.blue;r=7.5;break;case'drones':c=C_.gold;r=5;break;case'flak':c=b.fire?C_.fire:C_.hot;r=5;break;case'saw':figQ('saw',0,(t*34|0)%4,b.x,b.y,max(24,b.r*3),1,0,8,.3);if(gc)face('glow',b.x,b.y,8,13,gc,.5);continue;
       case'sting':c=C_.fire;r=7;l=1.7;if(FX.t2)pt('smoke',3,b.x,b.y,10,0,0,4,.5,3,8,C_.smoke,.35);break;case'spray':{const u=1-b.t*b.sp/(b.rg_||(b.rg_=b.t*b.sp+1));face('smoke2',b.x,b.y,9,b.r*(.5+u*.75),gc||C_.green,.34*(1-u*.7),2,b.x*.05);continue}}
-    if(gc){c=gc;r*=1.15}if(b.big)r*=1.5;if(b.psn&&b.k!=='spray')c=C_.green;const u=FXU[k],[X,Y0]=sxy(b.x,b.y),Y=Y0-11*CAM.z,s=r*CAM.z,q=s*l*(b.fast?1.7:1);quad(X-cos(a)*q*.5,Y-sin(a)*q*.5,cos(a)*q,sin(a)*q,-sin(a)*s*.8,cos(a)*s*.8,u[0],u[1],u[2],u[3],0,2,c[0],c[1],c[2],1,0,0);const w=FXU.glow;quad(X,Y,s*.75,0,0,s*.75,w[0],w[1],w[2],w[3],0,2,1,1,1,.8,0,0);if(li++<38)lamp(b.x,b.y,42,c,.42)}
+    if(gc){c=gc;r*=1.15}if(b.big)r*=1.5;if(b.psn&&b.k!=='spray')c=C_.green;const u=FXU[k],[X,Y0]=sxy(b.x,b.y),Y=Y0-11*CAM.z,s=r*CAM.z,q=s*l*(b.fast?1.7:1);quad(X-cos(a)*q*.5,Y-sin(a)*q*.5,cos(a)*q,sin(a)*q,-sin(a)*s,cos(a)*s,u[0],u[1],u[2],u[3],0,3,c[0],c[1],c[2],.95,0,0);const w=FXU.glow;quad(X,Y,s*2,0,0,s*2,w[0],w[1],w[2],w[3],0,2,c[0],c[1],c[2],.7,0,0);quad(X,Y,s*.8,0,0,s*.8,w[0],w[1],w[2],w[3],0,2,1,1,1,1,0,0);if(li++<38)lamp(b.x,b.y,42,c,.42)}
   for(const w of S.w)if(w.k==='lance'&&w.ev){const n=w.v.n+S.s.nh,L=w.v.rg*S.s.ar;for(let i=0;i<n;i++){const a=w.a+i/n*TAU;line(S.p.x,S.p.y,12,S.p.x+cos(a)*L,S.p.y+sin(a)*L,8,w.v.ar*S.s.ar*1.1,C_.vio,.85);for(let k=1;k<4;k++)lamp(S.p.x+cos(a)*L*k/3.4,S.p.y+sin(a)*L*k/3.4,90,C_.vio,.55)}}
   for(const h of S.H){const c=h.k===1?C_.hot:C_.red;face('glow',h.x,h.y,11,h.r*2.7,c,.75);face('disc',h.x,h.y,11,h.r*1.05,c,1,3);face('disc',h.x,h.y,11,h.r*.55,[1,.95,.85],1,3);if(li++<60)lamp(h.x,h.y,48,c,.45)}}
 // ---- where something lies that you can't see: at the edge
@@ -113,7 +113,7 @@ function marks(t){if(UI.menu)return;const W=VW_.w,H=VW_.h,m=30,top=UI.top||96,bo
 function num(x,y,v,c,s,T=.62){if(!SET.nums&&!(v+'').startsWith('+'))return;if(FX.N.length>46)FX.N.shift();FX.N.push({x:x+(Math.random()-.5)*14,y,v:''+v,c,s,t:0,T})}
 function numDraw(n){const u=n.t/n.T,[X,Y]=sxy(n.x,n.y),s=n.s*CAM.z*(u<.12?.6+u*4.2:1.1-u*.15),a=u>.6?1-(u-.6)/.4:1,w=s*.56,L=n.v.length;let x=X-(L-1)*w*.5;const y=Y-(34+u*26)*CAM.z;for(let i=0;i<L;i++,x+=w){const k='0123456789+!'.indexOf(n.v[i]);if(k<0)continue;const v=numUV(k);quad(x+1,y+1.5,s*.44,0,0,s*.62,v[0],v[1],v[2],v[3],0,5,0,0,0,a*.7,0,0);quad(x,y,s*.44,0,0,s*.62,v[0],v[1],v[2],v[3],0,5,n.c[0],n.c[1],n.c[2],a,0,0)}}
 // ---- what lies about: made from the place itself, the same every time you come by
-const DEC=[];let decK='';function deco(){const c=260,x0=floor(CAM.x/c),y0=floor(CAM.y/c),k=S.world+x0+','+y0;if(k===decK)return;decK=k;DEC.length=0;const n=Object.keys(ATLAS.t).filter(q=>q.startsWith('d_'+S.world));for(let y=y0-4;y<=y0+4;y++)for(let x=x0-3;x<=x0+3;x++){let h=(x*73856093^y*19349663)>>>0;h=(h^h>>>13)*1274126177>>>0;if(h%100>46)continue;const a=(h>>>7)%1000/1000,b=(h>>>13)%1000/1000;DEC.push({_k:7,x:(x+a)*c,y:(y+b)*c,n:n[(h>>>5)%n.length],s:74+((h>>>9)%46)})}}
+const DEC=[];let decK='';function deco(){const c=260,x0=floor(CAM.x/c),y0=floor(CAM.y/c),k=S.world+x0+','+y0;if(k===decK)return;decK=k;DEC.length=0;const n=Object.keys(ATLAS.t).filter(q=>q.startsWith('d_'+S.world));for(let y=y0-4;y<=y0+4;y++)for(let x=x0-3;x<=x0+3;x++){let h=(x*73856093^y*19349663)>>>0;h=(h^h>>>13)*1274126177>>>0;if(h%100>46||!x&&!y||x===-1&&!y||y===-1&&!x||x===-1&&y===-1)continue;const a=(h>>>7)%1000/1000,b=(h>>>13)%1000/1000;DEC.push({_k:7,x:(x+a)*c,y:(y+b)*c,n:n[(h>>>5)%n.length],s:74+((h>>>9)%46)})}}
 // ---- the air
 const AIR=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),z:.4+Math.random()*1.2,p:Math.random()*TAU}));
 function weather(dt,t){const W=VW_.w,H=VW_.h,h=WORLDS[S.world].haz,w=S.wind;FX.storm+=((w?1:0)-FX.storm)*min(1,dt*1.2);const n=HQ()?46:20;const c=HEX(LOOK[S.world].dust);

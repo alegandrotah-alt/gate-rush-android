@@ -8,7 +8,7 @@ let nzs=9;const nz=()=>{nzs=nzs*16807%2147483647;return nzs/1073741824-1};
 const tone=(a,t0,d,f0,f1,v,o={})=>{let p=0;const s=Math.floor(t0*SR),n=Math.floor(d*SR);for(let i=0;i<n&&s+i<a.length;i++){const u=i/n,f=o.exp?f0*Math.pow(f1/f0,u):mix(f0,f1,u);p+=f/SR*6.2832;const e=Math.min(1,i/(o.at||60))*Math.pow(1-u,o.dec||2);a[s+i]+=Math.sin(p+(o.fm?Math.sin(p*o.fmr)*o.fm*e:0))*v*e}};
 const hiss=(a,t0,d,f0,f1,q,v,o={})=>{let l=0,b=0;const s=Math.floor(t0*SR),n=Math.floor(d*SR);for(let i=0;i<n&&s+i<a.length;i++){const u=i/n,f=mix(f0,f1,u),g=2*Math.sin(3.1416*Math.min(.24,f/SR));l+=g*b;const h=nz()-l-q*b;b+=g*h;const e=Math.min(1,i/(o.at||40))*Math.pow(1-u,o.dec||2);a[s+i]+=(o.lp?l:b)*v*e}};
 // struck iron, a bell, a throat, horns from far off, rubble
-const bar=(a,t0,f,d,v)=>{tone(a,t0,d,f,f,v,{dec:3});tone(a,t0,d*.5,f*2.76,f*2.75,v*.40,{dec:4});tone(a,t0,d*.2,f*5.40,f*5.38,v*.20,{dec:4})};
+const rod=(a,t0,f,d,v)=>{tone(a,t0,d,f,f,v,{dec:3});tone(a,t0,d*.5,f*2.76,f*2.75,v*.40,{dec:4});tone(a,t0,d*.2,f*5.40,f*5.38,v*.20,{dec:4})};
 const iron=(a,t0,f,d,v)=>{for(const[r,g,k]of[[1,1,1],[1.71,.8,.8],[2.43,.7,.62],[3.19,.55,.5],[4.52,.4,.36],[6.1,.3,.24]])tone(a,t0,d*k,f*r,f*r*.996,v*g*.5,{at:4,dec:3.2});hiss(a,t0,.02,5200,2400,.6,v*.6,{at:2})};
 const bell=(a,t0,f,d,v)=>{for(const[r,g,k]of[[.5,.6,1],[1,1,.8],[1.183,.55,.6],[1.506,.35,.45],[2,.45,.4],[2.66,.22,.25],[3.01,.15,.2]])tone(a,t0,d*k,f*r,f*r,v*g*.6,{at:10,dec:2.6})};
 const growl=(a,t0,d,f0,f1,v,o={})=>{let p=0,l=0,b=0,l2=0,b2=0;const s=Math.floor(t0*SR),n=Math.floor(d*SR),am=o.am||31,F=o.f||620,Q=o.q||.35;for(let i=0;i<n&&s+i<a.length;i++){const u=i/n,f=f0*Math.pow(f1/f0,u)*(1+.05*Math.sin(i/SR*2*Math.PI*7.3));p+=f/SR;const x=(2*(p%1)-1)+(2*((p*1.013)%1)-1)*.7+nz()*(o.n??.5),m=.55+.45*Math.sin(i/SR*2*Math.PI*(am+9*u)),g=2*Math.sin(Math.PI*F*(1+.5*Math.sin(u*3.1))/SR);l+=g*b;b+=g*(x-l-Q*b);const g2=2*Math.sin(Math.PI*F*2.7/SR);l2+=g2*b2;b2+=g2*(x-l2-.5*b2);const e=Math.min(1,i/(o.at||900))*Math.min(1,(1-u)*(o.r||3));a[s+i]+=Math.tanh((b*1.3+b2*.5+l*.35)*1.6)*m*v*e}};
@@ -71,7 +71,7 @@ const SND={
 };
 // They are worked out in a worker of their own right after the start, so nothing stutters (some take a tenth of a second on a phone).
 // Its program is the functions above, written out. Without a worker the page does it itself, one sound at a time.
-const soundSrc=()=>`const SR=${SR};let nzs=9,HORN=null;`+Object.entries({mix,smp,nz,tone,hiss,bar,iron,bell,growl,hornTable,horn_,boom,rubble,glass,zap}).map(([k,f])=>`const ${k}=${f};`).join('\n')+`const SND={${Object.entries(SND).map(([k,f])=>k+':'+f).join(',')}};for(const k in SND){const a=SND[k]();postMessage({k,a},[a.buffer])}postMessage({end:1})`;
+const soundSrc=()=>`const SR=${SR};let nzs=9,HORN=null;`+Object.entries({mix,smp,nz,tone,hiss,rod,iron,bell,growl,hornTable,horn_,boom,rubble,glass,zap}).map(([k,f])=>`const ${k}=${f};`).join('\n')+`const SND={${Object.entries(SND).map(([k,f])=>k+':'+f).join(',')}};for(const k in SND){const a=SND[k]();postMessage({k,a},[a.buffer])}postMessage({end:1})`;
 const toBuf=k=>{const a=AU.raw[k],b=AU.ctx.createBuffer(1,a.length,SR);b.copyToChannel(a,0);AU.buf[k]=b;delete AU.raw[k]},gotSound=(k,a)=>{if(AU.buf[k])return;AU.raw[k]=a;if(AU.ctx)toBuf(k)};
 function brew(){if(AU.brewing||!DOM)return;AU.brewing=1;const slow=()=>{const ks=Object.keys(SND).filter(k=>!AU.buf[k]&&!AU.raw[k]),step=()=>{const k=ks.shift();if(!k)return;gotSound(k,SND[k]());setTimeout(step,30)};step()};
   try{const u=URL.createObjectURL(new Blob([soundSrc()],{type:'text/javascript'})),w=new Worker(u);w.onmessage=e=>{const m=e.data;if(m.end){w.terminate();URL.revokeObjectURL(u);return}gotSound(m.k,m.a)};w.onerror=()=>{w.terminate();slow()}}catch(e){slow()}}
@@ -87,4 +87,4 @@ function music(name){AU.want=name;if(!DOM||!AU.ctx||!AU.on||!name)return;if(AU.c
   const start=b=>{if(AU.want!==name)return;const s=c.createBufferSource(),g=c.createGain(),m=LOOPS[name];s.buffer=b;s.loop=true;if(m){s.loopStart=m.a;s.loopEnd=m.b}g.gain.value=0;s.connect(g);g.connect(AU.mus);s.start();fade(g,1,1.4);if(AU.cur){const o=AU.cur;fade(o.g,0,1.1);setTimeout(()=>{try{o.s.stop()}catch(e){}},1400)}AU.cur={name,s,g}};
   AU.mb=AU.mb||{};if(AU.mb[name]){start(AU.mb[name]);return}fetch('gr/music/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>c.decodeAudioData(b)).then(b=>{for(const k in AU.mb)if(k!==AU.want&&k!=='menu')delete AU.mb[k];AU.mb[name]=b;start(b)}).catch(()=>{})}
 // what should be playing now
-const tune=()=>music(UI.menu||!S?'menu':S.mode==='won'?'menu':S.boss?'boss':S.world==='flats'?'run1':'run2');
+const tune=()=>music(UI.menu||!S?'menu':S.mode==='won'?'menu':S.boss?'boss':S.world==='flats'?'run1':S.world==='cryo'?'run2':'run3');

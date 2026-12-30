@@ -21,7 +21,7 @@ function shatter(g,quiet){const i=S.G.indexOf(g);if(i<0)return;S.G.splice(i,1);e
   if(quiet)return;const w=S.c.shock?1.9:1;blast(g.x,g.y,104*w*S.s.ar,26+S.lvl*2.4,'gate',330,{stun:S.c.shock?1.4:0,burn:g.k==='plague'?14:0});if(S.c.over)S.over=6}
 // somebody of theirs meets the light
 function gateFoe(e,ox,oy,D,dt){for(const g of S.G){if(!g.own)continue;const dx=e.x-g.x,dy=e.y-g.y;if(dx*dx+dy*dy>150*150)continue;const w=thru(g,ox,oy,e.x,e.y,e.r*.5);if(!w)continue;
-    if(D.ai==='ram'&&e.st===2){shatter(g);e.st=3;e.s2=.1;e.stun=3.4;hit(e,e.max*.05/S.s.dmg,'gate',0,0,{crit:0});ev('stun',e.x,e.y);continue}
+    if(D.ai==='ram'&&e.st===2){shatter(g);e.st=3;e.s2=.1;e.stun=3.4;S.out.stun=(S.out.stun||0)+1;hit(e,e.max*.05/S.s.dmg,'gate',0,0,{crit:0});ev('stun',e.x,e.y);continue}
     if(D.boss){shatter(g);continue}
     if(g.k==='bast'){e.x=ox;e.y=oy;const s=((ox-g.x)*g.nx+(oy-g.y)*g.ny)>0?1:-1;e.kx+=g.nx*s*70;e.ky+=g.ny*s*70;g.hp-=e.w*.32;continue}
     g.hp-=e.w*(e.k===FI.gnaw?.3:1)*.85;g.n++;e.slow=max(e.slow,.9);ev('pass',e.x,e.y,g);if(S.c.toll&&!e.paid){e.paid=1;drop('s',e.x,e.y,1)}

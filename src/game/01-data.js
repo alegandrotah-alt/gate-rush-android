@@ -38,7 +38,7 @@ const WEAP={
   well:W('Singularity','well','A hole that pulls them together, then bursts.',{dmg:20,cd:5.6,n:1,rg:260,ar:88,du:2,kb:0},[{ar:12},{dmg:8},{cd:-.8},{du:.6},{ar:16},{dmg:12},{n:1}],{m:'gatec',n:'Black gate',d:'Swallows the small ones whole.'}),
 };
 const WK=Object.keys(WEAP);
-const WTX={dmg:v=>`+${v} damage`,cd:v=>`fires faster`,n:(v,k)=>k==='arc'?`+${v} jump${v>1?'s':''}`:k==='saws'?`+${v} saw${v>1?'s':''}`:k==='drones'?`+${v} drone${v>1?'s':''}`:k==='pulse'?'a second wave':k==='lance'?'+1 beam':k==='flak'?`+${v} pellet${v>1?'s':''}`:k==='spray'?'a wider cone':`+${v} shot${v>1?'s':''}`,pi:v=>`goes through ${v} more`,rg:(v,k)=>k==='saws'?'wider circle':'reaches further',ar:(v,k)=>k==='lance'?'thicker beam':'bigger',du:v=>'lasts longer',sp:()=>'turns faster'};
+const WTX={dmg:v=>`+${v} damage`,cd:(v,k,l)=>`fires ${round((wval(k,l-1).cd/wval(k,l).cd-1)*100)}% faster`,n:(v,k)=>k==='arc'?`+${v} jump${v>1?'s':''}`:k==='saws'?`+${v} saw${v>1?'s':''}`:k==='drones'?`+${v} drone${v>1?'s':''}`:k==='pulse'?'a second wave':k==='lance'?'+1 beam':k==='flak'?`+${v} pellet${v>1?'s':''}`:k==='spray'?'a wider cone':`+${v} shot${v>1?'s':''}`,pi:v=>`goes through ${v} more`,rg:(v,k,l)=>`${k==='saws'?'circle':'reach'} +${round((wval(k,l).rg/wval(k,l-1).rg-1)*100)}%`,ar:(v,k,l)=>`${round((wval(k,l).ar/wval(k,l-1).ar-1)*100)}% ${k==='lance'?'thicker':'bigger'}`,du:(v,k)=>`${k==='well'?'holds':'works'} ${v} s longer`,sp:(v,k,l)=>`turns ${round((wval(k,l).sp/wval(k,l-1).sp-1)*100)}% faster`};
 // ---- modules: passive, five levels (three where it says so)
 const MODS={
   over:{n:'Overclock',ic:'gauge',v:.08,d:v=>`Weapons fire ${v}% faster.`},
