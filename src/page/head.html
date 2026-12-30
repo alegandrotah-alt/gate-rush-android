@@ -9,6 +9,6 @@
 <title>Gate Rush</title>
 <script>
 // home-screen web app: offline cache (skipped inside the Android app), and no pinch zoom on iOS
-if('serviceWorker' in navigator&&!window.Capacitor&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&!window.Capacitor&&!window.claude&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 </script>

@@ -23,5 +23,5 @@ if (require.main === module) {
   const released = !!process.env.GITHUB_REF && process.env.GITHUB_REF === 'refs/heads/main' && !process.env.CHECKS, out = page({ hook: !released });
   fs.writeFileSync(path.join(ROOT, 'www/index.html'), out); console.log(`www/index.html ${Math.round(out.length / 1024)} KB${NO ? ', build ' + NO : ''}`);
   require('child_process').execFileSync(process.execPath, [path.join(ROOT, 'classic/build.js')], { stdio: 'inherit' });
-  if (process.argv.includes('--page')) { fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'dist/index.html'), out); }
+  if (process.argv.includes('--page')) { fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true }); fs.writeFileSync(path.join(ROOT, 'dist/index.html'), put(out, '<title>Gate Rush</title>', '<title>Gate Rush</title>\n<meta name="claude:search" content="Gate Rush, a survivors-style action game for phones and computers. One thumb steers a hover runner, mech, jet, tank or saucer through a dark sci-fi desert, ice field or lava crust while its weapons fire by themselves at a horde. You plant gates of light that double or change every shot, level up twelve weapons, and face three bosses in ten minutes. A bullet heaven or reverse bullet hell with a hangar, workshop and records.">')); }
 }
