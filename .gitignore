@@ -1,9 +1,10 @@
 node_modules/
-android/
+/android/
 *.apk
 *.aab
 .DS_Store
 www/index.html
+www/classic.html
 dist/
 check-output/
 sim-results.json
