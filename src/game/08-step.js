@@ -6,7 +6,7 @@ function step(dt,inp){if(!S||S.mode!=='run')return;S.fr=(S.fr||0)+1;S.t+=dt;cons
   // driving
   if(p.rush>0){p.rush-=dt;if(il>.2)p.ra+=clamp(angD(p.ra,atan2(iy,ix)),-3.6*dt,3.6*dt);const v=max(390,S.s.sp*2.5);p.vx=cos(p.ra)*v;p.vy=sin(p.ra)*v;p.a=p.ra;
     if(p.rush<=0){p.inv=.45;S.jet=S.t+4;ev('rushend',p.x,p.y);if(p.echo){p.echo=0;const own=S.G.filter(g=>g.own);if(own.length>=S.gmax)shatter(own[0],1);addGate(p.x-cos(p.ra)*70,p.y-sin(p.ra)*70,p.ra+PI/2)}}}
-  else{const f=1-exp(-(S.world==='cryo'?2.6:13)*dt),v=S.s.sp;p.vx+=(ix*v-p.vx)*f;p.vy+=(iy*v-p.vy)*f;if(il>.12)p.a+=angD(p.a,atan2(iy,ix))*min(1,12*dt)}
+  else{const f=1-exp(-(S.world==='cryo'?4:13)*dt),v=S.s.sp;p.vx+=(ix*v-p.vx)*f;p.vy+=(iy*v-p.vy)*f;if(il>.12)p.a+=angD(p.a,atan2(iy,ix))*min(1,12*dt)}
   p.still=il<.1&&p.rush<=0?p.still+dt:0;const ox=p.x,oy=p.y,w=S.wind;p.x+=(p.vx+(w&&p.rush<=0?w.x*34:0))*dt;p.y+=(p.vy+(w&&p.rush<=0?w.y*34:0))*dt;
   if(S.G.length)gateYou(ox,oy);
   director(dt);gates(dt);foes(dt);grid();arms(dt);shots(dt);theirShots(dt);places(dt);pickups(dt);

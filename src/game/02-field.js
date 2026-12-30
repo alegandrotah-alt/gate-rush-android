@@ -49,7 +49,7 @@ function kill(e,src,o){const D=FOES[FK[e.k]],p=S.p;e.hp=0;e.dead=1;S.kills++;S.f
   if(e.k===FI.brood)for(let i=0;i<5;i++){const m=spawn('mite',e.x+rr(-14,14),e.y+rr(-14,14));if(m){m.kx=rr(-150,150);m.ky=rr(-150,150)}}
   if(e.psnT>0&&(S.ride==='blight'||o&&o.gas)){let n=0;around(e.x,e.y,62,f=>{if(f!==e&&n<4){n++;poison(f,e.psn*.8,2.4,e.psnS)}});ev('gas',e.x,e.y,40)}
   if(S.ride==='rivet'&&(e.x-p.x)**2+(e.y-p.y)**2<105*105&&++p.near>=12){p.near=0;heal(1)}
-  if(S.world==='cryo'&&rnd()<.14){ev('splint',e.x,e.y,58);blast(e.x,e.y,58,13,'ice',60,{crit:0})}
+  if(S.world==='cryo'&&rnd()<.2){ev('splint',e.x,e.y,58);blast(e.x,e.y,58,13,'ice',60,{crit:0})}
   const T=hasW('arc');if(T&&T.ev&&src==='arc'&&S.zaps<26){S.zaps++;S.Z.push({k:'zap',x:e.x,y:e.y,t:.07,d:T.v.dmg*.7})}}
 const heal=v=>{const p=S.p;if(p.hp<p.max){p.hp=min(p.max,p.hp+v);if(v>=1)ev('heal',p.x,p.y,v)}};
 // ---------- things on the ground ----------
