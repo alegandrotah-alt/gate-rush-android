@@ -37,7 +37,7 @@
 - The first runs teach by doing (`teach()`, `tip()`): one line at a time, once each, kept in `META.tips`.
 
 ## Progress
-- `80-vault.js`: twice in localStorage (`gaterush-s1`, `-b`), with Android itself (`tools/android/KeepPlugin.java`, `shared_prefs/keep.xml`, the only file in the phone's backup), as a text in Documents/Gate Rush. `outranks()` decides which copy goes on. The run that is going on lies in `gaterush-s1-run`, written every four seconds and when the app goes away. New fields in `META` need a default in `freshMeta()`.
+- `80-vault.js`: twice in localStorage (`gaterush-s1`, `-b`), with Android itself (`tools/android/KeepPlugin.java`, `shared_prefs/keep.xml`, the only file in the phone's backup), as a text in Documents/Gate Rush. `outranks()` decides which copy goes on. A late answer from Android is not an empty one: `kept()` waits and asks again, and nothing is written there before `openVault()` has settled which game goes on (`VAULT.p` stays null until then). Until 30 December 2026 no answer within 2.5 s counted as nothing there, and a game that had just begun went over the kept one; the update test found it in Rune Warden, on an emulator that was slow for once. Two games that have both begun: the player is asked. The run that is going on lies in `gaterush-s1-run`, written every four seconds and when the app goes away. New fields in `META` need a default in `freshMeta()`.
 - The first game keeps its own (`gaterush-meta2` and others): never touch those keys. `carryOver()` turns some of it into scrap, once.
 - Keep `appId` and the storage keys: changing one loses the game people have. `www/sw.js` only clears caches with this game's name (the owner's games share one address on GitHub Pages).
 

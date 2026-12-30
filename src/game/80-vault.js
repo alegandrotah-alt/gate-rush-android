@@ -9,7 +9,7 @@ const sumV=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
 const howFar=m=>(m.runs||0)*2+Object.keys(m.feats||{}).length*6+sumV(m.res)*5+sumV(m.won)*10+sumV(m.depth)*8+Object.keys(m.own||{}).length*4-8+floor((m.kills||0)/1000);
 // is copy m the one to go on with, rather than mine? The same game: the later one, unless it lost something. Another game: only when mine hasn't begun
 const outranks=(m,mine)=>!!m&&!!m.feats&&!!m.own&&(m.born===mine.born?(m.t||0)>(mine.t||0)+1500&&howFar(m)>=howFar(mine):howFar(mine)<=0&&(howFar(m)>0||(m.born||0)<(mine.born||0)));
-const gameLine=m=>`${m.runs||0} run${m.runs===1?'':'s'}, ${Object.keys(m.own||{}).length} of ${RK.length} rides, ${Object.keys(m.feats||{}).length} deeds, ${m.scrap||0} scrap`;
+const gameLine=m=>`${m.runs||0} run${m.runs===1?'':'s'}, ${Object.keys(m.own||{}).length} of ${RK.length} rides, ${(n=>n+(n===1?' deed':' deeds'))(Object.keys(m.feats||{}).length)}, ${m.scrap||0} scrap`;
 const soon=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 // an old or damaged copy gets whatever it lacks
 function cleanMeta(m){const f=freshMeta(),o=Object.assign({},f,m);for(const k in f)if(f[k]&&typeof f[k]==='object'&&(typeof o[k]!=='object'||!o[k]))o[k]=f[k];o.scrap=max(0,floor(+o.scrap||0));o.own=Object.assign({},f.own,o.own);if(!RIDES[o.ride])o.ride='bolt';if(!WORLDS[o.world])o.world='flats';o.dp=clamp(+o.dp||0,0,DEPTHS.length);if(!Array.isArray(o.hist))o.hist=[];o.hist=o.hist.filter(h=>h&&RIDES[h.r]&&WORLDS[h.w]);for(const k in o.res)if(!RES[k])delete o.res[k];return o}
@@ -17,8 +17,18 @@ META=cleanMeta(META);
 function takeMeta(m){META=cleanMeta(m);saveMeta();keepB()}
 // ---- the run that is going on: written down every few seconds, so a phone that closes the app costs nothing
 const saveRun=now=>{const q=snap();if(!q)return;q.at=Date.now();try{const s=JSON.stringify(q);localStorage.setItem(KR,s);toVault('run',s,now)}catch(e){}},readRun=()=>{const q=readKey(KR);return q&&q.v===1&&RIDES[q.ride]&&WORLDS[q.world]&&Array.isArray(q.w)&&q.t>5?q:null},dropRun=()=>{try{localStorage.removeItem(KR)}catch(e){}toVault('run','')};
-async function openVault(){const K=keepPlugin();if(!K)return;VAULT.p=K;try{const r=await soon(K.get({key:'game'}),2500),m=r&&r.value?JSON.parse(r.value):null;
-    if(outranks(m,META)&&UI.menu){takeMeta(m);if(!readRun()){const q=await soon(K.get({key:'run'}),2500);if(q&&q.value)try{localStorage.setItem(KR,q.value)}catch(e){}}openMenu();VAULT.back=1;toast('Your progress is back')}else saveMeta()}catch(e){}
+const waitMs=ms=>new Promise(r=>setTimeout(r,ms));
+// what Android holds under a key. {v} is an answer (v null: nothing there), null means that it never answered. A late answer is not an empty one:
+// until 30 December 2026 no answer within 2.5 s counted as nothing there, and a game that had just begun was written over the kept one
+async function kept(K,key){for(let i=0;i<5;i++){try{const r=await soon(Promise.resolve(K.get({key})).then(r=>({v:r&&r.value||null})),8000);if(r)return r}catch(e){}await waitMs(400*(i+1))}return null}
+// two games that both have begun: nobody but the player can say which one goes on
+const askTwo=(m,by)=>new Promise(r=>ask('Two games found',`<p><b>${by}:</b> ${gameLine(m)}.</p><p><b>Begun here:</b> ${gameLine(META)}.</p><p>Which one do you want to go on with? The other one will be gone.</p>`,[['The kept one','pri',()=>{takeMeta(m);openMenu();r()}],['The one here','',r]]));
+// nothing is written to Android before it's settled which game goes on (toVault does nothing without VAULT.p)
+async function openVault(){const K=keepPlugin();if(!K)return;const r=await kept(K,'game');if(!r)return;let m=null;if(r.v)try{m=JSON.parse(r.v)}catch(e){}
+  if(m&&m.feats&&m.own&&(outranks(m,META)||m.born!==META.born&&howFar(m)>0)){while(!UI.menu)await waitMs(600);
+    if(outranks(m,META)){takeMeta(m);if(!readRun()){const q=await kept(K,'run');if(q&&q.v)try{localStorage.setItem(KR,q.v)}catch(e){}}openMenu();VAULT.back=1;toast('Your progress is back')}
+    else if(m.born!==META.born)await askTwo(m,'Kept by Android')}
+  VAULT.p=K;saveMeta();
   try{K.put({key:'build',value:String(+BUILD_NO||0)})}catch(e){}
   setTimeout(()=>newerApp().then(n=>{if(n&&UI.menu)keepSheet('new')}),2500)}
 // called with every save; written at most every five seconds, and at once when the game goes to the background

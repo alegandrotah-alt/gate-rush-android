@@ -24,7 +24,9 @@ start; sleep 10; until_ '[ -n "$(born)" ]' || die "The new app kept no game with
 alive "starting the new app"; sleep 8; one=$(born); pic 2-new-app; echo "new app: game $one"
 $ADB shell am force-stop $PKG; $ADB shell rm -rf $DATA/app_webview; start; sleep 25; until_ '[ -n "$(born)" ]' || die "Nothing came back."
 two=$(born); pic 3-page-emptied; echo "after the page lost everything: game $two"
-[ "$one" = "$two" ] || die "Android's copy didn't bring the game back."
+[ "$one" = "$two" ] || die "A new game went over the one Android kept."
+until_ '[ "$(page "born.:$one")" -gt 0 ]' || die "Android's copy didn't bring the game back."
+echo "and the page goes on with it"
 # a run in the app: its drawing has only ever been seen in a browser on a computer, so tap Drive, steer, plant a gate and look
 $ADB shell settings put secure immersive_mode_confirmations confirmed; $ADB shell am force-stop $PKG; sleep 1; start; sleep 16
 set -- $($ADB shell wm size | tr -d '\r' | sed -nE 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/p' | tail -1); W=${1:-320}; H=${2:-640}
