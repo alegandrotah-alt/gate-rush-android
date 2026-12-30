@@ -1,6 +1,8 @@
 // ---------- weapons: they fire by themselves; where you stand decides what they do ----------
 function mkShot(w,x,y,a,v,o){if(S.B.length>=MAXB)return null;const sp=(o&&o.sp)||v.sp,b=Object.assign({k:w,x,y,vx:cos(a)*sp,vy:sin(a)*sp,sp,d:v.dmg,r:v.ar*(w==='sting'?.2:S.s.ar),pi:v.pi||0,kb:v.kb||0,t:(v.rg||300)*S.s.ar/sp*1.15,home:0,ar:0,seen:[],g:[],gn:0,w},o);b.x+=b.vx*.02;b.y+=b.vy*.02;S.B.push(b);return b}
 // the Splitter gives light weapons one more a level, heavy ones only one at its second
+// Lighthouse: where its beam i of n points. Each swings a little by itself, like searchlights: at even distances three or four of them stood there like a sign. The show draws them with this too
+const houseA=(w,i,n)=>w.a+i/n*TAU+(n>2?.42*sin(w.a*.9+i*2.6):0);
 const HEAVY={mortar:1,well:1,mines:1,lance:1},multi=w=>w.v.n+(HEAVY[w.k]?S.s.nh:S.s.n);
 function arms(dt){const p=S.p,q=dt*S.s.cd*(S.over>0?1.5:1)*(S.ride==='zephyr'&&S.t<(S.jet||0)?1.5:1);for(const w of S.w){w.cd-=q;ARMS[w.k](w,w.v,dt,p,q)}}
 const cdn=v=>({cd:1/S.s.cd});
@@ -14,7 +16,7 @@ const ARMS={
       if(w.lp.length===L.length)for(const g of S.G)if(g.own&&(g.sawT||0)<S.t&&thru(g,w.lp[i],w.lp[i+1],x,y,4)){g.sawT=S.t+.3;const a=atan2(y-w.lp[i+1],x-w.lp[i]),b=mkShot('saw',x,y,a,{dmg:v.dmg*1.3,sp:330,ar:r*.8,rg:330,pi:3,kb:40},{k:'saw',w:'saws',g:[g.id],gn:1});if(b)gateSaw(b,g);ev('thru',x,y,g,1)}}w.lp=L},
   sting(w,v,dt,p){if(w.cd>0)return;const e=nearest(p.x,p.y,v.rg*S.s.ar);if(!e){w.cd=.1;return}w.cd=v.cd;const n=multi(w);for(let i=0;i<n;i++)mkShot('sting',p.x,p.y,p.a+PI+(i-(n-1)/2)*.5+rr(-.2,.2),v,{home:4.6,ar:v.ar*S.s.ar,t:2.6,brk:w.ev?.17:0,r:6});ev('fire',p.x,p.y,p.a+PI,'sting')},
   mortar(w,v,dt,p){if(w.cd>0)return;const n=multi(w);let any=0;for(let i=0;i<n;i++){const e=thickest(p.x,p.y,v.rg*S.s.ar);if(!e)break;any=1;lob('mortar',p.x,p.y,e.x+rr(-14,14)+e.vx*.3,e.y+rr(-14,14),.72+i*.1,v.dmg,v.ar*S.s.ar,v.kb,w.ev)}w.cd=any?v.cd:.15;if(any)ev('fire',p.x,p.y,-PI/2,'mortar')},
-  lance(w,v,dt,p){const len=v.rg*S.s.ar,wd=v.ar*S.s.ar;if(w.ev){w.a+=dt*1.25*(1+S.s.n*.12);if(w.cd<=0){w.cd=.17;const n=v.n+S.s.nh;for(let i=0;i<n;i++)beam(p.x,p.y,w.a+i/n*TAU,len,wd,v.dmg*.55,v.kb*.4)}return}
+  lance(w,v,dt,p){const len=v.rg*S.s.ar,wd=v.ar*S.s.ar;if(w.ev){w.a+=dt*1.25*(1+S.s.n*.12);if(w.cd<=0){w.cd=.17;const n=v.n+S.s.nh;for(let i=0;i<n;i++)beam(p.x,p.y,houseA(w,i,n),len,wd,v.dmg*.55,v.kb*.4)}return}
     if(w.cd>0)return;const e=nearest(p.x,p.y,len);if(!e){w.cd=.1;return}w.cd=v.cd;const a=atan2(e.y-p.y,e.x-p.x),n=multi(w);for(let i=0;i<n;i++)beam(p.x,p.y,a+(i%2?PI:0)+(i>>1)*(i%4<2?.35:-.35),len,wd,v.dmg,v.kb,1);ev('fire',p.x,p.y,a,'lance')},
   spray(w,v,dt,p){if(w.ev&&(w.gt=(w.gt||0)-dt)<=0){w.gt=.45;around(p.x,p.y,96*S.s.ar,e=>poison(e,v.dmg*2.6*S.s.dmg,v.du*S.s.du,'spray'))}
     if(w.cd>0)return;w.cd+=max(v.cd,.02);if(w.cd<0)w.cd=0;const n=v.n+(S.s.n>0?1:0);for(let i=0;i<n;i++)mkShot('spray',p.x,p.y,p.a+rr(-.16,.16)+(n>1?(i-(n-1)/2)*.42:0),v,{t:v.rg*S.s.ar/v.sp,pi:9,psn:v.dmg*2*S.s.dmg,pt:v.du*S.s.du,r:v.ar*S.s.ar,soft:1})},
