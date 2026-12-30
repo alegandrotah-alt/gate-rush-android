@@ -15,7 +15,12 @@
 - `09-deeds.js`: `FEATS` (some open a ride `r` or a world `w`; `p()` is how far, the best is kept in `META.pb` and shown in the hangar), the night's run from the date alone, and `snap()`/`unsnap()`: a run written down small. Foes on the field come anew, the boss keeps its share of hull. New state worth keeping belongs in both.
 
 ## Balance (30 December 2026; `tools/sim.js`, a bot that steers well)
-- NUMBERS
+- Rust Flats, no workshop, 14 runs a ride (noise about ±25 points): Bolt 4 won, Rivet 4, Zephyr 4, Bulwark 7, Nova 3, Blight 5, Buzz 7. Medians 551 to 685 s, 1.7 to 2.4 bosses, level 26 to 32, 35 to 47 gates planted, 17 to 31 rushes, 1.6 to 3.1 weapons changed. With a full workshop Bolt wins about 6 of 10.
+- Other worlds (10 runs each): Cryo-9 Bolt 3, Rivet 2; it was 0 of 30 when you slid further (2.6 instead of 4 in `step`). Cinder Bolt 5, Blight 6, Rivet 0.
+- Depths with a full workshop (Bolt and Rivet, 20 runs): depth 1 seven won, depth 3 two; at depth 5 `late()` lets everything come a fifth sooner: Bolt and Rivet 0 of 20, Bulwark and Buzz 3 of 28. When only the bosses came sooner it was no harder than depth 3 (3 of 20), because the run was shorter.
+- Gates are what it is about: the same bot that never plants one wins 0 of 14 and is gone after 379 s. Careless (taps at random, takes the first card): 0 won, about 380 to 420 s. Standing still: 69 s. Driving in a circle: 115 s.
+- Changed weapons against their last level in a crowd (`SHOW=1 node tools/rules-check.js`): 1.4 (Locusts) to 3.9 times (Black gate). Locusts and Minefield were 1.1 until 30 December. The check fails under 1.25.
+- What moved things: how long you can't be hurt after a hit (`p.inv` .2 s: at .14 a crowd killed in two seconds), the first five levels (5, 9, 14, 20, 27 shards), how many come between 330 and 400 s. A single number in `LINES` or `hpT` moves the median by a minute.
 
 ## The show
 - `10-gl.js`: one long list of quads and a few passes: lights into a small picture (colour, and beside it from which side it comes), the ground lit by them, every quad in order, bloom, the whole onto the screen. `quad()` modes: 0 a lit figure, 1 its shadow, 2 light (added), 3 plain, 4 a curtain of light, 5 numbers, 6 a beam. Light over an orange ground must also cover it (alpha), or blue turns pink. In low quality (`HQ()` false) there are no lights and no bloom: never sample `L0`/`L1` there. Without WebGL 2 `drawPlain` draws the same list on a plain canvas.

@@ -96,7 +96,7 @@ const WORLDS={
 };
 const WLK=Object.keys(WORLDS),needWorld={cryo:'flats',cinder:'cryo'};
 // ---- depths: harder on purpose, paid for. Each one keeps the ones before it
-const DEPTHS=[['They have a quarter more hull','hp'],['They are a tenth faster','sp'],['Champions carry two twists','tw'],['Your gates stand half as long','gl'],['Bosses come a fifth sooner, and the Keep calls a Gatebreaker','bs']];
+const DEPTHS=[['They have a quarter more hull','hp'],['They are a tenth faster','sp'],['Champions carry two twists','tw'],['Your gates stand half as long','gl'],['Everything comes a fifth sooner, and the Keep calls a Gatebreaker','bs']];
 const DPAY=.25; // more scrap a depth
 // ---- the workshop: what scrap buys between runs
 const RES={

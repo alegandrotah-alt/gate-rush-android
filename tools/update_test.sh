@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # On an Android device or emulator with root: installs the app that is out there, starts it, puts the new one over it, and looks whether the new one starts and keeps a game with Android itself.
-# Then it empties the page's own storage and looks whether the same game comes back from Android's copy.
+# Then it empties the page's own storage and looks whether the same game comes back from Android's copy, and drives a run in the app itself.
 # usage: tools/update_test.sh old.apk new.apk [folder for pictures]
 set -uo pipefail
 PKG=com.gaterush.game; DATA=/data/data/$PKG; KEPT=$DATA/shared_prefs/keep.xml; OUT="${3:-update-test}"; WAIT="${WAIT:-90}"; mkdir -p "$OUT"
@@ -24,6 +24,18 @@ alive "starting the new app"; sleep 8; one=$(born); pic 2-new-app; echo "new app
 $ADB shell am force-stop $PKG; $ADB shell rm -rf $DATA/app_webview; start; sleep 25; until_ '[ -n "$(born)" ]' || die "Nothing came back."
 two=$(born); pic 3-page-emptied; echo "after the page lost everything: game $two"
 [ "$one" = "$two" ] || die "Android's copy didn't bring the game back."
+# a run in the app: its drawing has only ever been seen in a browser on a computer, so tap Drive, steer, plant a gate and look
+$ADB shell settings put secure immersive_mode_confirmations confirmed; $ADB shell am force-stop $PKG; sleep 1; start; sleep 16
+set -- $($ADB shell wm size | tr -d '\r' | sed -nE 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/p' | tail -1); W=${1:-320}; H=${2:-640}
+at(){ echo "$((W*$1/100)) $((H*$2/100))"; }
+# the run lies in the page's storage four seconds after it began
+going(){ $ADB shell "cat '$DATA/app_webview/Default/Local Storage/leveldb/'*.log '$DATA/app_webview/Default/Local Storage/leveldb/'*.ldb 2>/dev/null" | tr -d '\0' | grep -aq 'gaterush-s1-run'; }
+$ADB shell input tap $(at 50 82); sleep 5; pic 4-a-run
+for i in 1 2 3; do $ADB shell input swipe $(at 50 60) $(at 70 50) 1500; $ADB shell input tap $(at 16 89); $ADB shell input swipe $(at 50 50) $(at 30 60) 1500; done
+until_ going || die "Drive was tapped and no run is going on."
+alive "driving a run"; pic 5-a-run; sleep 20; pic 6-a-run
+echo "memory: $($ADB shell dumpsys meminfo $PKG 2>/dev/null | tr -d '\r' | grep -m1 -E 'TOTAL( PSS)?:' | tr -s ' ')"
+$ADB logcat -d 2>/dev/null | grep -iE "chromium|GL_|shader" | grep -iE "error|warn|lost|fail" | grep -viE "ReadPixels" | tail -30 > "$OUT/web-view.txt"
 $ADB logcat -d 2>/dev/null | grep -iE "fatal|AndroidRuntime" | tail -20 > "$OUT/crashes.txt"
 if grep -q "$PKG" "$OUT/crashes.txt"; then die "The app crashed."; fi
-echo "Progress survives the update, and an emptied page too."
+echo "Progress survives the update, and an emptied page too. A run goes on in the app."
