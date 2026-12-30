@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Whole runs without a screen.  node tools/sim.js [--runs 12] [--ride bolt|all] [--world flats|cryo|cinder] [--bot good|careless|still|circle|noplant] [--dp 0..5] [--secs 600] [--res 0..5 (workshop)] [--json]
+// Whole runs without a screen.  node tools/sim.js [--runs 12] [--ride bolt|all] [--world flats|cryo|cinder] [--bot good|careless|still|circle|noplant] [--dp 0..5] [--secs 600] [--res 0..5 (workshop)] [--ease 1 (somebody's first run)] [--json]
 const fs = require('fs'), load = require('./engine.js'), bot = require('./bot.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; }, has = (k) => process.argv.includes('--' + k);
-const RUNS = +arg('runs', 12), SECS = +arg('secs', 600), W = arg('world', 'flats'), DP = +arg('dp', 0), KIND = arg('bot', 'good'), RS = +arg('res', 0);
+const RUNS = +arg('runs', 12), SECS = +arg('secs', 600), W = arg('world', 'flats'), DP = +arg('dp', 0), KIND = arg('bot', 'good'), RS = +arg('res', 0), EASE = +arg('ease', 0);
 const rides = arg('ride', 'bolt') === 'all' ? ['bolt', 'rivet', 'zephyr', 'bulwark', 'nova', 'blight', 'buzz'] : arg('ride', 'bolt').split(',');
 const only = arg('only', ''); // --only saws,arc: only these weapons may be offered
-function run(ride, seed) { const G = load('09', `G.B=${bot};`), e = G.ev_; e(`META.res=Object.fromEntries(Object.keys(RES).map(k=>[k,Math.min(${RS},RES[k].max)]));newRun({ride:'${ride}',world:'${W}',dp:${DP},seed:${seed}});${only ? `for(const k of WK)if(!${JSON.stringify(only.split(','))}.includes(k)&&k!==RIDES[S.ride].w)S.out['x'+k]=1;` : ''}B_=G.B;`.replace('B_=G.B;', ''));
+function run(ride, seed) { const G = load('09', `G.B=${bot};`), e = G.ev_; e(`META.res=Object.fromEntries(Object.keys(RES).map(k=>[k,Math.min(${RS},RES[k].max)]));newRun({ride:'${ride}',world:'${W}',dp:${DP},seed:${seed},ease:${EASE}});${only ? `for(const k of WK)if(!${JSON.stringify(only.split(','))}.includes(k)&&k!==RIDES[S.ride].w)S.out['x'+k]=1;` : ''}B_=G.B;`.replace('B_=G.B;', ''));
   G.go = e(`(()=>{const B=G.B;B.start('${KIND}');const L=[],D=[];let hpmin=1;return ()=>{for(let i=0;i<60*${SECS + 240};i++){if(S.mode==='pick'){choose(B.card());S.ev.length=0;continue}if(S.mode==='dead'||S.mode==='won')break;const I=B.drive(1/60);step(1/60,I);S.ev.length=0;if((S.fr%3600)===0){const T=Object.values(S.by).reduce((a,b)=>a+b,0);L.push([S.lvl,S.kills,S.E.length,Math.round(S.p.hp/S.p.max*100),(T-(B.dm||0))/60,S.took||0]);B.dm=T}}
     return {t:S.t,mode:S.mode,lvl:S.lvl,k:S.kills,L,by:S.by,w:S.w.map(w=>w.k+w.l+(w.ev?'*':'')),m:Object.keys(S.m).map(k=>k+S.m[k]),c:Object.keys(S.c),open:S.open,evo:S.evo,rush:S.out.rush||0,gates:S.out.gates||0,thru:S.out.thru||0,bosses:S.bosses,bhp:S.boss?S.boss.hp/S.boss.max:0,last:S.lastBy,scrap:S.scrap,took:S.took||0,champs:S.champs||0}}})()`); return G.go(); }
 const f1 = (v) => v.toFixed(1), avg = (L) => L.reduce((a, b) => a + b, 0) / (L.length || 1);

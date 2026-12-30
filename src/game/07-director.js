@@ -14,13 +14,13 @@ const LINES=[
 const champPool=()=>{const t=S.t,L=['husk','skit'];if(t>95)L.push('brute');if(t>140)L.push('spit');if(t>250)L.push('lanc');if(t>310)L.push('brood','gnaw');return t>200?L.slice(1):L};
 const BOSST=[200,400,600],bossT=i=>BOSST[i]*(S.dp>=5?.8:1);
 function director(dt){const D=S.dir,t=late(),load=S.E.length/MAXE,calm=S.boss?.45:S.t-(S.pace.boss||-99)<9?.25:1;
-  for(let i=0;i<LINES.length;i++){const L=LINES[i];if(t<L[1]||t>=L[2])continue;const f=min(1,(t-L[1])/(min(L[2],L[1]+240)-L[1])),per=lerp(L[3],L[4],f)/60*calm*(S.dp>=1?1.1:1)*(S.stay?1.25:1)*(1-.35*S.ease*max(0,1-t/240));
+  for(let i=0;i<LINES.length;i++){const L=LINES[i];if(t<L[1]||t>=L[2])continue;const f=min(1,(t-L[1])/(min(L[2],L[1]+240)-L[1])),per=lerp(L[3],L[4],f)/60*calm*(S.dp>=1?1.1:1)*(S.stay?1.25:1);
     D[i]=(D[i]??rnd())+per*dt;const pk=L[5]==='pack'?6+(t/120|0):L[5]==='wave'?7:1;
     if(D[i]>=pk){D[i]-=pk;if(load>.94){D[i]=0;continue}
       if(L[5]==='edge'){const q=edge(rnd()<.4);spawn(L[0],q[0],q[1])}
       else{const q=edge(rnd()<.55),n=pk;for(let j=0;j<n;j++){const sd=L[5]==='wave'?(j-(n-1)/2)*30:rr(-46,46),dp=L[5]==='wave'?abs(j-(n-1)/2)*12:rr(0,70);spawn(L[0],q[0]+cos(q[2])*dp-sin(q[2])*sd,q[1]+sin(q[2])*dp+cos(q[2])*sd)}}}}
   // never an empty field
-  if(S.E.length<8+min(22,t/9)&&!S.boss&&calm===1){const q=edge(rnd()<.5);spawn(t>300&&rnd()<.3?'skit':'husk',q[0],q[1])}
+  if(S.E.length<6+min(26,t/4.5)&&!S.boss&&calm===1){const q=edge(rnd()<.5);spawn(t>300&&rnd()<.3?'skit':'husk',q[0],q[1])}
   // a ring closes around you every two minutes
   if(t>=(D.ring??105)&&!S.boss){D.ring=t+118;const n=30+min(22,t/16|0),R=max(S.vx,min(S.vy,330))+40;ev('ring',S.p.x,S.p.y,R);for(let i=0;i<n;i++){const a=i/n*TAU;spawn(t>420?'skit':'husk',S.p.x+cos(a)*R,S.p.y+sin(a)*R)}}
   // a champion alone, with a cache on its back
